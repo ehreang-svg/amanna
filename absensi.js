@@ -136,7 +136,7 @@ async function loadRekap() {
         // Guru dan wali kelas hanya melihat datanya sendiri
         const status = (user.status || "").trim().toLowerCase();
 
-        if (status === "guru" || status === "wali kelas" || status === "kepala sekolah" || status === "kepala madrasah") {
+        if (status === "guru" && status === "wali kelas") {
 
             const namaUser = (user.nama || "").trim().toLowerCase();
 
