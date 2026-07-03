@@ -106,19 +106,92 @@ async function submitAbsen(){
 }
     
 
-async function loadRekap(){
-    try{
+async function loadRekap() {
+    try {
+
         const bulan = document.getElementById("filterBulan").value;
-        const user = JSON.parse(localStorage.getItem("user"));
-        const res = await fetch(ABSEN_API + `?action=getRekap&bulan=${encodeURIComponent(bulan)}`);
+        const rekapBox = document.getElementById("rekapBox");
+
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+        rekapBox.innerHTML = "Memuat data...";
+
+        const res = await fetch(
+            `${ABSEN_API}?action=getRekap&bulan=${encodeURIComponent(bulan)}`
+        );
+
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+
         const data = await res.json();
-        if(!data.status){ rekapBox.innerHTML = "Gagal memuat data"; return; }
-        let rekapData = data.rekap;
-        if(["guru", "wali kelas"].includes((user.status || "").toLowerCase())){ rekapData = rekapData.filter(r => r.nama.trim().toLowerCase() === user.nama.trim().toLowerCase()); }
-        let html = `<table><tr><th>Nama</th><th>Hadir</th><th>Tidak Masuk</th><th>Terlambat</th></tr>`;
-        rekapData.forEach(r=>{ html += `<tr><td>${r.nama}</td><td>${r.hadir}</td><td>${r.tidakMasuk}</td><td>${r.terlambat}</td></tr>`; });
-        html += `</table>`; rekapBox.innerHTML = html;
-    }catch(err){ console.error(err); }
+
+        if (!data.status) {
+            rekapBox.innerHTML = "Gagal memuat data.";
+            return;
+        }
+
+        let rekapData = Array.isArray(data.rekap) ? data.rekap : [];
+
+        // Guru dan wali kelas hanya melihat datanya sendiri
+        const status = (user.status || "").trim().toLowerCase();
+
+        if (status === "guru" && status === "wali kelas" && status === "kepala sekolah" && status === "kepala madrasah") {
+
+            const namaUser = (user.nama || "").trim().toLowerCase();
+
+            rekapData = rekapData.filter(r =>
+                (r.nama || "").trim().toLowerCase() === namaUser
+            );
+
+        }
+
+        if (rekapData.length === 0) {
+            rekapBox.innerHTML = "<p>Tidak ada data.</p>";
+            return;
+        }
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Hadir</th>
+                        <th>Tidak Masuk</th>
+                        <th>Terlambat</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        rekapData.forEach(r => {
+
+            html += `
+                <tr>
+                    <td>${r.nama || "-"}</td>
+                    <td>${r.hadir || 0}</td>
+                    <td>${r.tidakMasuk || 0}</td>
+                    <td>${r.terlambat || 0}</td>
+                </tr>
+            `;
+
+        });
+
+        html += `
+                </tbody>
+            </table>
+        `;
+
+        rekapBox.innerHTML = html;
+
+    } catch (err) {
+
+        console.error(err);
+
+        document.getElementById("rekapBox").innerHTML =
+            "<p>Terjadi kesalahan saat memuat data.</p>";
+
+    }
 }
 
 async function exportPDF(){
