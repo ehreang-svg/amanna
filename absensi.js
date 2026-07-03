@@ -105,95 +105,110 @@ async function submitAbsen(){
 
 }
     
+let rekapGuruData=[];
+async function loadRekap(){
 
-async function loadRekap() {
-    try {
+    const loading = document.getElementById("loadingRekap");
+    const tbody = document.getElementById("rekapBody");
 
-        const bulan = document.getElementById("filterBulan").value;
-        const rekapBox = document.getElementById("rekapBox");
+    if(!tbody){
+        console.error("rekapBody tidak ditemukan");
+        return;
+    }
 
-        const user = JSON.parse(localStorage.getItem("user") || "{}");
+    try{
 
-        rekapBox.innerHTML = "Memuat data...";
+        if(loading) loading.classList.remove("hidden");
 
-        const res = await fetch(
-            `${ABSEN_API}?action=getRekap&bulan=${encodeURIComponent(bulan)}`
+        tbody.innerHTML = "";
+
+        const bulan =
+            document.getElementById("filterBulan").value;
+
+        const response = await fetch(
+            ABSEN_API +
+            "?action=getRekap&bulan=" +
+            encodeURIComponent(bulan)
         );
 
-        if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-        }
+        const data = await response.json();
 
-        const data = await res.json();
+        if(!data.status){
 
-        if (!data.status) {
-            rekapBox.innerHTML = "Gagal memuat data.";
+            tbody.innerHTML =
+            `<tr>
+                <td colspan="7">Gagal memuat data</td>
+            </tr>`;
+
             return;
-        }
-
-        let rekapData = Array.isArray(data.rekap) ? data.rekap : [];
-
-        // Guru dan wali kelas hanya melihat datanya sendiri
-        const status = (user.status || "").trim().toLowerCase();
-
-        if (status === "guru" && status === "wali kelas") {
-
-            const namaUser = (user.nama || "").trim().toLowerCase();
-
-            rekapData = rekapData.filter(r =>
-                (r.nama || "").trim().toLowerCase() === namaUser
-            );
 
         }
 
-        if (rekapData.length === 0) {
-            rekapBox.innerHTML = "<p>Tidak ada data.</p>";
-            return;
-        }
+        rekapGuruData = data.rekap;
 
-        let html = `
-            <table>
-                <thead>
-                    <tr>
-                        <th>Nama</th>
-                        <th>Hadir</th>
-                        <th>Tidak Masuk</th>
-                        <th>Terlambat</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
+        renderRekapTable(rekapGuruData);
 
-        rekapData.forEach(r => {
-
-            html += `
-                <tr>
-                    <td>${r.nama || "-"}</td>
-                    <td>${r.hadir || 0}</td>
-                    <td>${r.tidakMasuk || 0}</td>
-                    <td>${r.terlambat || 0}</td>
-                </tr>
-            `;
-
-        });
-
-        html += `
-                </tbody>
-            </table>
-        `;
-
-        rekapBox.innerHTML = html;
-
-    } catch (err) {
+    }catch(err){
 
         console.error(err);
 
-        document.getElementById("rekapBox").innerHTML =
-            "<p>Terjadi kesalahan saat memuat data.</p>";
+        tbody.innerHTML =
+        `<tr>
+            <td colspan="7">Terjadi kesalahan</td>
+        </tr>`;
+
+    }finally{
+
+        if(loading)
+            loading.classList.add("hidden");
 
     }
-}
 
+}
+/* ================= RENDER TABLE ================= */
+
+function renderRekapTable(data){
+
+    const tbody = document.getElementById("rekapBody");
+    tbody.innerHTML = "";
+
+    if(data.length === 0){
+        tbody.innerHTML = `<tr><td colspan="7">Tidak ada data</td></tr>`;
+        return;
+    }
+
+    data.forEach((guru, index) => {
+
+        const persen = Math.min(100,
+            Math.max(0, Math.round((guru.hadir / 22) * 100))
+        );
+
+        let badge = "badge-green";
+        if(persen < 90) badge = "badge-orange";
+        if(persen < 75) badge = "badge-red";
+
+        tbody.innerHTML += `
+        <tr>
+            <td>${index+1}</td>
+            <td><b>${guru.nama}</b></td>
+            <td>${guru.hadir}</td>
+            <td>${guru.terlambat}</td>
+            <td>${guru.tidakMasuk}</td>
+            <td>
+                <span class="badge ${badge}">${persen}%</span>
+                <div class="progress">
+                    <div class="progress-bar" style="width:${persen}%"></div>
+                </div>
+            </td>
+            <td>
+                <button class="btn-primary"
+                    onclick="cetakGuru('${guru.nama}','${document.getElementById('filterBulan').value}')">
+                    📄 Cetak
+                </button>
+            </td>
+        </tr>`;
+    });
+}
 async function exportPDF(){
     try{
         const { jsPDF } = window.jspdf; const doc = new jsPDF(); let bulan = filterBulan.value || "Semua Bulan";
