@@ -668,10 +668,10 @@ async function exportPDFSiswa(){
         let res = await fetch(ABSEN_API + `?action=getRekapSiswa&bulan=${bulan}`); let data = await res.json();
         doc.setFontSize(18); doc.text("REKAP ABSENSI SISWA", 60, 20); doc.setFontSize(12); doc.text("Bulan : " + bulan, 20, 30);
         let startY = 45; doc.setFillColor(37,99,235); doc.rect(15,startY-7,180,10,"F"); doc.setTextColor(255,255,255);
-        doc.text("NO",20,startY); doc.text("NAMA",35,startY); doc.text("HADIR",110,startY); doc.text("IZIN",130,startY); doc.text("SAKIT",145,startY); doc.text("TERLAMBAT",165,startY);
+        doc.text("NO",20,startY); doc.text("NAMA",35,startY); doc.text("HADIR",110,startY); doc.text("IZIN",130,startY); doc.text("SAKIT",145,startY); doc.text("TERLAMBAT",165,startY);doc.text("TIDAK MASUK",165,startY);
         doc.setTextColor(0,0,0); let y = startY + 10;
         data.rekap.forEach((r,index)=>{
-            doc.rect(15,y-7,180,10); doc.text(String(index+1),20,y); doc.text(String(r.nama),35,y); doc.text(String(r.hadir),112,y); doc.text(String(r.izin),130,y); doc.text(String(r.sakit),145,y); doc.text(String(r.terlambat),165,y);
+            doc.rect(15,y-7,180,10); doc.text(String(index+1),20,y); doc.text(String(r.nama),35,y); doc.text(String(r.hadir),112,y); doc.text(String(r.izin),130,y); doc.text(String(r.sakit),145,y); doc.text(String(r.terlambat),165,y); doc.text(String(r.tidakMasuk),165,y);
             y += 10; if(y > 270){ doc.addPage(); y = 20; }
         });
         doc.save("Rekap_Absensi_Siswa.pdf");
