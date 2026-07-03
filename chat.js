@@ -171,55 +171,29 @@ async function loadChat() {
 
     const box = document.getElementById("chatList");
 
-    box.innerHTML = `
-        <div class="chatLoading">
-            Sedang memuat pesan...
-        </div>
-    `;
-
     try {
 
-        const res = await fetch(
-            CHAT_API + "?action=getChat"
-        );
+        const url = CHAT_API + "?action=getChat";
+
+        console.log("CHAT_API =", CHAT_API);
+        console.log("Request =", url);
+
+        const res = await fetch(url);
+
+        console.log("Status =", res.status);
+        console.log("Final URL =", res.url);
 
         const text = await res.text();
 
+        console.log("Response =", text);
+
         const json = JSON.parse(text);
 
-        if (!json.status) {
-
-            box.innerHTML = `
-                <div class="chatLoading">
-                    Tidak ada pesan.
-                </div>
-            `;
-
-            return;
-
-        }
-
-        box.innerHTML = "";
-
-        json.data.forEach(item => {
-
-            renderChat(item);
-
-        });
-
-        lastChat = json.last;
-
-        box.scrollTop = box.scrollHeight;
+        console.log(json);
 
     } catch (err) {
 
-        console.error("Load Chat :", err);
-
-        box.innerHTML = `
-            <div class="chatLoading">
-                Gagal memuat pesan.
-            </div>
-        `;
+        console.error("LOAD CHAT ERROR =", err);
 
     }
 
