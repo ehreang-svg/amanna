@@ -27,6 +27,7 @@ const pages = [
     "exportIdentitasPage",
    "ijazahPage",
    "ijazahMDPage",
+   "chatPage",
      "raportMDPage"
 ];
 /* ===========================
