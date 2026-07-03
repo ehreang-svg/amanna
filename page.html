@@ -58,6 +58,10 @@
 </div>
 </div>
 <br>
+    <button onclick="openChat()">
+💬 Chat
+</button>
+    <br><br>
 <div class="grid" id="menuBox"></div>
 </div>
     
@@ -1165,5 +1169,56 @@ placeholder="Masukkan NISN">
         🖨 Cetak Ijazah MD
 
     </button>
+
+</div>
+
+<div class="page hidden" id="chatPage">
+
+    <!-- HEADER -->
+    <div class="topbar">
+
+        <div class="back" onclick="goBack()">
+            ←
+        </div>
+
+        <div class="chatTitle">
+
+            <h2>💬 MaaXChat</h2>
+
+            <small id="chatStatus">
+                Online
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- LIST CHAT -->
+    <div id="chatList">
+
+        <div class="chatLoading">
+            Sedang memuat pesan...
+        </div>
+
+    </div>
+
+    <!-- INPUT -->
+    <div class="chatInput">
+
+        <input
+            type="text"
+            id="chatText"
+            placeholder="Tulis pesan dengan bahasa yang sopan..."
+            autocomplete="off"
+            spellcheck="false"
+            maxlength="500">
+
+        <button
+            id="btnSend"
+            onclick="kirimChat()">
+            KIRIM
+        </button>
+
+    </div>
 
 </div>
