@@ -209,6 +209,30 @@ function renderRekapTable(data){
         </tr>`;
     });
 }
+
+/* ================= CETAK GURU ================= */
+
+async function cetakGuru(nama, bulan){
+
+    const res = await fetch(ABSEN_API,{
+        method:"POST",
+        body:new URLSearchParams({
+            action:"exportGuruPDF",
+            nama:nama,
+            bulan:bulan
+        })
+    });
+
+    const data = await res.json();
+
+    if(data.status){
+        window.open(data.url,"_blank");
+    }else{
+        alert(data.message);
+    }
+
+}
+
 async function exportPDF(){
     try{
         const { jsPDF } = window.jspdf; const doc = new jsPDF(); let bulan = filterBulan.value || "Semua Bulan";
