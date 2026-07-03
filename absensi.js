@@ -661,18 +661,91 @@ async function loadRekapSiswa(){
 
 }
             
-async function exportPDFSiswa(){
-    try{
-        const { jsPDF } = window.jspdf; const doc = new jsPDF(); let bulan = filterBulanSiswa.value || "Semua Bulan";
-        let res = await fetch(ABSEN_API + `?action=getRekapSiswa&bulan=${bulan}`); let data = await res.json();
-        doc.setFontSize(18); doc.text("REKAP ABSENSI SISWA", 60, 20); doc.setFontSize(12); doc.text("Bulan : " + bulan, 20, 30);
-        let startY = 45; doc.setFillColor(37,99,235); doc.rect(15,startY-7,180,10,"F"); doc.setTextColor(255,255,255);
-        doc.text("NO",20,startY); doc.text("NAMA",35,startY); doc.text("HADIR",110,startY); doc.text("IZIN",130,startY); doc.text("SAKIT",145,startY); doc.text("TERLAMBAT",165,startY);doc.text("TIDAK MASUK",165,startY);
-        doc.setTextColor(0,0,0); let y = startY + 10;
-        data.rekap.forEach((r,index)=>{
-            doc.rect(15,y-7,180,10); doc.text(String(index+1),20,y); doc.text(String(r.nama),35,y); doc.text(String(r.hadir),112,y); doc.text(String(r.izin),130,y); doc.text(String(r.sakit),145,y); doc.text(String(r.terlambat),165,y); doc.text(String(r.tidakMasuk),165,y);
-            y += 10; if(y > 270){ doc.addPage(); y = 20; }
+async function exportPDFSiswa() {
+    try {
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const bulan = filterBulanSiswa.value || "Semua Bulan";
+
+        const res = await fetch(
+            ABSEN_API + `?action=getRekapSiswa&bulan=${encodeURIComponent(bulan)}`
+        );
+
+        const data = await res.json();
+
+        // Judul
+        doc.setFontSize(18);
+        doc.text("REKAP ABSENSI SISWA", 60, 20);
+
+        doc.setFontSize(12);
+        doc.text("Bulan : " + bulan, 20, 30);
+
+        // Header tabel
+        let y = 45;
+
+        doc.setFillColor(37, 99, 235);
+        doc.rect(10, y - 7, 190, 10, "F");
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(9);
+
+        doc.text("NO", 12, y);
+        doc.text("NAMA", 22, y);
+        doc.text("HADIR", 100, y);
+        doc.text("IZIN", 118, y);
+        doc.text("SAKIT", 133, y);
+        doc.text("TERLAMBAT", 148, y);
+        doc.text("TIDAK MASUK", 172, y);
+
+        doc.setTextColor(0, 0, 0);
+
+        y += 10;
+
+        data.rekap.forEach((r, i) => {
+
+            doc.rect(10, y - 7, 190, 10);
+
+            doc.text(String(i + 1), 12, y);
+            doc.text(String(r.nama), 22, y);
+
+            doc.text(String(r.hadir), 103, y);
+            doc.text(String(r.izin), 120, y);
+            doc.text(String(r.sakit), 135, y);
+            doc.text(String(r.terlambat), 155, y);
+            doc.text(String(r.tidakMasuk), 182, y);
+
+            y += 10;
+
+            if (y > 280) {
+                doc.addPage();
+
+                y = 20;
+
+                doc.setFillColor(37, 99, 235);
+                doc.rect(10, y - 7, 190, 10, "F");
+
+                doc.setTextColor(255, 255, 255);
+
+                doc.text("NO", 12, y);
+                doc.text("NAMA", 22, y);
+                doc.text("HADIR", 100, y);
+                doc.text("IZIN", 118, y);
+                doc.text("SAKIT", 133, y);
+                doc.text("TERLAMBAT", 148, y);
+                doc.text("TIDAK MASUK", 172, y);
+
+                doc.setTextColor(0, 0, 0);
+
+                y += 10;
+            }
+
         });
+
         doc.save("Rekap_Absensi_Siswa.pdf");
-    }catch(err){ alert(err); }
+
+    } catch (err) {
+        alert(err);
+    }
 }
