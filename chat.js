@@ -167,36 +167,48 @@ async function kirimChat() {
    LOAD CHAT PERTAMA
 ===================================================== */
 
+/* =====================================================
+   LOAD CHAT PERTAMA (DI-UPDATE)
+===================================================== */
 async function loadChat() {
-
     const box = document.getElementById("chatList");
+    if (!box) return;
+
+    // Tampilkan animasi loading awal
+    box.innerHTML = '<div class="chatLoading">Sedang memuat pesan...</div>';
 
     try {
-
         const url = CHAT_API + "?action=getChat";
-
-        console.log("CHAT_API =", CHAT_API);
-        console.log("Request =", url);
-
         const res = await fetch(url);
-
-        console.log("Status =", res.status);
-        console.log("Final URL =", res.url);
-
         const text = await res.text();
-
-        console.log("Response =", text);
-
         const json = JSON.parse(text);
 
-        console.log(json);
+        if (!json.status) {
+            box.innerHTML = `<div class="chatLoading">Gagal memuat: ${json.message}</div>`;
+            return;
+        }
+
+        // Kosongkan loading sebelum render
+        box.innerHTML = "";
+
+        if (json.data && json.data.length > 0) {
+            json.data.forEach(item => {
+                renderChat(item);
+            });
+        } else {
+            box.innerHTML = '<div class="chatLoading">Belum ada pesan di sini.</div>';
+        }
+
+        // PENTING: Update index chat terakhir agar loadChatBaru tahu mulainya dari mana
+        lastChat = json.last;
+
+        // Auto scroll ke bawah setelah chat pertama dimuat
+        box.scrollTop = box.scrollHeight;
 
     } catch (err) {
-
         console.error("LOAD CHAT ERROR =", err);
-
+        box.innerHTML = '<div class="chatLoading">Terjadi kesalahan koneksi.</div>';
     }
-
 }
 /* =====================================================
    RENDER CHAT
