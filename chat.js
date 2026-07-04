@@ -16,12 +16,9 @@ function getChatUser() {
 
 async function openChat() {
     nav("chatPage");
-    if (chatInterval) {
-        clearInterval(chatInterval);
-    }
-    await loadChat();
-    // Looping fetch chat baru & status user online setiap 2 detik
-    chatInterval = setInterval(loadChatBaru, 2000);
+    if (chatInterval) { clearInterval(chatInterval); }
+    await loadChat(); // <-- Menunggu ini selesai
+    chatInterval = setInterval(loadChatBaru, 2000); // <-- Baru jalankan ini
 }
 
 function stopChat() {
