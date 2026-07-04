@@ -89,29 +89,27 @@ async function loadChat() {
 
     try {
         const user = getChatUser();
-        // Kirim info tanpa foto agar URL tidak kepanjangan
-        const url = CHAT_API + `?action=getChat&username=${encodeURIComponent(user.username || '')}&nama=${encodeURIComponent(user.nama || '')}`;
-        
-        // Tambahkan mode: "cors" untuk memastikan browser mengizinkan pengalihan dari Google
-        const res = await fetch(url, {
-            method: "GET",
-            mode: "cors",
-            headers: {
-                "Accept": "application/json"
-            }
-        });
 
-        if (!res.ok) {
-            throw new Error(`HTTP error! status: ${res.status}`);
+        // LANGKAH 1: Daftarkan status online + FOTO via POST (Aman untuk Base64)
+        try {
+            await fetch(CHAT_API, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "registerOnline",
+                    username: user.username || "",
+                    nama: user.nama || "",
+                    foto: user.foto || "" // Base64 dikirim lewat body POST, dijamin sukses
+                })
+            });
+        } catch (postErr) {
+            console.warn("Gagal register online awal:", postErr);
         }
 
+        // LANGKAH 2: Ambil data chat menggunakan GET biasa (Tanpa membawa foto di URL)
+        const url = CHAT_API + `?action=getChat&username=${encodeURIComponent(user.username || '')}`;
+        const res = await fetch(url);
         const text = await res.text();
-        
-        // Antisipasi jika response kosong atau bukan JSON valid
-        if (!text || text.trim() === "") {
-            throw new Error("Response dari server kosong");
-        }
-
         const json = JSON.parse(text);
 
         if (!json.status) {
@@ -133,13 +131,8 @@ async function loadChat() {
             updateOnlineUsersList(json.onlineUsers);
         }
     } catch (err) {
-        // Kita filter jika chat sebenarnya muncul, abaikan tulisan error yang mengganggu di UI
-        console.error("LOG INTERNAL ERROR =", err);
-        
-        // Jika box masih berisi tulisan "Sedang memuat", barulah ganti dengan pesan error
-        if (box.innerHTML.includes("Sedang memuat")) {
-            box.innerHTML = '<div class="chatLoading">Gagal memuat otomatis, mencoba menghubungkan kembali...</div>';
-        }
+        console.error("LOAD CHAT ERROR =", err);
+        box.innerHTML = '<div class="chatLoading">Terjadi kesalahan koneksi.</div>';
     }
 }
 
