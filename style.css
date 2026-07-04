@@ -474,7 +474,7 @@ tr:hover td {
 #chatPage {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh - 40px);
     max-width: 100% !important; /* Override layout .page global */
     padding: 0 !important;          /* Override padding .page global */
     background: #efeae2;
