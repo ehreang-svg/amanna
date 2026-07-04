@@ -687,3 +687,103 @@ tr:hover td {
         max-width: 85%;
     }
 }
+/* Styling Foto Profil Agar Bulat Sempurna (Chat Room) */
+.chatItem .chatFoto {
+    width: 40px;
+    height: 40px;
+    border-radius: 50% !important; /* Memaksa bulat */
+    object-fit: cover;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+}
+
+/* Layout Gabungan Chat + Sidebar (Split Mode) */
+.chatMainLayout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100% - 60px); /* Menyesuaikan tinggi sisa topbar */
+}
+
+/* Area Chat Room (Kiri) */
+.chatRoomArea {
+    flex: 3;
+    display: flex;
+    flex-direction: column;
+    background: #efeae2;
+    border-right: 1px solid rgba(0,0,0,0.08);
+}
+
+/* Area Sidebar User Online (Kanan) */
+.chatUserSidebar {
+    flex: 1;
+    min-width: 240px;
+    background: #004d40; /* Warna gelap matching background tema mockup */
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+}
+
+.sidebarHeader {
+    font-size: 15px;
+    font-weight: 600;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 12px;
+    color: #e0f2f1;
+}
+
+#userOnlineList {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Item User Di Dalam List */
+.onlineUserItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    transition: background 0.2s;
+}
+
+.onlineUserItem:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.statusDot {
+    width: 10px;
+    height: 10px;
+    background-color: #10b981; /* Hijau aktif murni */
+    border-radius: 50%;
+    box-shadow: 0 0 8px #10b981;
+}
+
+.userOnlineFoto {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% !important; /* Paksa bulat */
+    object-fit: cover;
+    background: #fff;
+}
+
+.userOnlineNama {
+    font-size: 14px;
+    font-weight: 500;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Responsive: Jika dibuka dari HP, sembunyikan sidebar agar tidak sempit */
+@media (max-width: 768px) {
+    .chatUserSidebar {
+        display: none !important;
+    }
+}
