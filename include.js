@@ -5,7 +5,7 @@ async function loadPages() {
     const res = await fetch("page.html");
     app.innerHTML = await res.text();
     
-    // 2. Tampilkan Splash Screen terlebih dahulu
+   
     show("splash");
 
     // 3. Ambil data user dari penyimpanan lokal
