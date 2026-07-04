@@ -192,7 +192,7 @@ button:active {
 }
 
 /* ==========================================================================
-   DASHBOARD ARCHITECTURE
+   DASHBOARD ARCHITECTURE (Aman dari Chat)
    ========================================================================== */
 .topbar {
     display: flex;
@@ -301,7 +301,6 @@ button:active {
     margin-bottom: 12px;
 }
 
-/* Mengubah 'font' tag (deprecated) menjadi 'span' standar HTML5 */
 .menu-card span, 
 .menu-card .label {
     font-weight: 600;
@@ -470,6 +469,207 @@ tr:hover td {
 }
 
 /* ==========================================================================
+   EXCLUSIVE SCOPED WHATSAPP CHAT STYLE (Mencegah Bentrok)
+   ========================================================================== */
+#chatPage {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 100% !important; /* Override layout .page global */
+    padding: 0 !important;          /* Override padding .page global */
+    background: #efeae2;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Topbar khusus di dalam Ruang Chat */
+#chatPage .topbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #008069; 
+    color: #fff;
+    margin-bottom: 0;
+    border-bottom: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+
+/* Tombol Back khusus di dalam Ruang Chat */
+#chatPage .back {
+    display: inline-flex;
+    margin-bottom: 0;
+    padding: 4px 8px;
+    font-size: 20px;
+    background: transparent;
+    color: #fff;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+}
+#chatPage .back:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#chatPage .chatTitle {
+    display: flex;
+    flex-direction: column;
+}
+
+#chatPage .chatTitle h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #fff;
+}
+
+#chatPage .chatTitle small {
+    margin-top: 2px;
+    font-size: 12px;
+    color: rgba(255,255,255,.8);
+}
+
+/* Chat Container Area */
+#chatPage #chatList {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Bubble Items */
+#chatPage .chatItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+}
+
+#chatPage .chatItem.me {
+    justify-content: flex-end;
+}
+
+#chatPage .chatBubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: fit-content;
+    max-width: 75%;
+    padding: 6px 10px 8px;
+    background: #ffffff;
+    border-radius: 0px 8px 8px 8px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.12);
+}
+
+#chatPage .chatItem.me .chatBubble {
+    background: #d9fdd3;
+    border-radius: 8px 0px 8px 8px;
+}
+
+/* Bubble Tails (Ekor Segitiga) */
+#chatPage .chatBubble::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -8px;
+    width: 8px;
+    height: 13px;
+    background: #ffffff;
+    clip-path: polygon(100% 0, 0 0, 100% 100%);
+}
+
+#chatPage .chatItem.me .chatBubble::after {
+    left: auto;
+    right: -8px;
+    background: #d9fdd3;
+    clip-path: polygon(0 0, 0 100%, 100% 0);
+}
+
+#chatPage .chatNama {
+    margin: 0 0 4px 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #128c7e;
+}
+
+#chatPage .chatBody {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+#chatPage .chatPesan {
+    margin: 0;
+    flex: 1;
+    min-width: 60%;
+    font-size: 14.2px;
+    line-height: 1.4;
+    color: #111b21;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#chatPage .chatWaktu {
+    margin: 0;
+    font-size: 11px;
+    color: #667781;
+    white-space: nowrap;
+    user-select: none;
+    margin-bottom: -4px;
+}
+
+/* Chat Bar Input Khusus */
+#chatPage .chatInput {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #f0f2f5;
+}
+
+#chatPage .chatInput input {
+    flex: 1;
+    margin: 0;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+    background: #ffffff;
+    box-shadow: none; /* Reset shadow global */
+}
+
+#chatPage .chatInput button {
+    width: auto;
+    background: #008069;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background 0.2s;
+}
+
+#chatPage .chatInput button:hover {
+    background: #006653;
+    transform: none; /* Menghilangkan efek transform bawaan global */
+}
+
+#chatPage .chatLoading {
+    text-align: center;
+    padding: 24px;
+    color: #667781;
+    font-size: 14px;
+}
+
+/* ==========================================================================
    RESPONSIVE LAYOUT RESPONSES
    ========================================================================== */
 @media (max-width: 768px) {
@@ -481,212 +681,9 @@ tr:hover td {
     .jadwal-container, .gridMD { grid-template-columns: 1fr; }
     .cardMD { padding: 20px; }
 }
-/* ==========================
-   CHAT PAGE
-========================== */
-
-#chatPage {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background: #efeae2; /* Warna latar belakang WhatsApp baru */
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-/* ==========================
-    HEADER
-========================== */
-.topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    background: #008069; /* Hijau Khas WhatsApp */
-    color: #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,.1);
-}
-
-.back {
-    font-size: 20px;
-    cursor: pointer;
-    padding: 4px 8px;
-}
-
-.chatTitle {
-    display: flex;
-    flex-direction: column;
-}
-
-.chatTitle h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: #fff;
-}
-
-.chatTitle small {
-    margin-top: 2px;
-    font-size: 12px;
-    color: rgba(255,255,255,.8);
-}
-
-/* ==========================
-    CHAT LIST
-========================== */
-#chatList {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-/* ==========================
-    ITEM CHAT & BUBBLE
-========================== */
-.chatItem {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-}
-
-/* Sisi Pengirim (Me) */
-.chatItem.me {
-    justify-content: flex-end;
-}
-
-.chatBubble {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: fit-content;
-    max-width: 75%;
-    padding: 6px 10px 8px;
-    background: #ffffff; /* Putih untuk lawan bicara */
-    border-radius: 0px 8px 8px 8px; /* Siku di kiri atas */
-    box-shadow: 0 1px 1px rgba(0,0,0,.12);
-}
-
-/* Jika bubble dikirim oleh 'me' */
-.chatItem.me .chatBubble {
-    background: #d9fdd3; /* Hijau muda khas WhatsApp untuk 'me' */
-    border-radius: 8px 0px 8px 8px; /* Siku di kanan atas */
-}
-
-/* ==========================
-    EKOR BUBBLE (TAIL)
-========================== */
-/* Ekor Lawan Bicara (Kiri) */
-.chatBubble::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -8px;
-    width: 8px;
-    height: 13px;
-    background: #ffffff;
-    clip-path: polygon(100% 0, 0 0, 100% 100%);
-}
-
-/* Ekor Pengirim / Me (Kanan) */
-.chatItem.me .chatBubble::after {
-    left: auto;
-    right: -8px;
-    background: #d9fdd3;
-    clip-path: polygon(0 0, 0 100%, 100% 0);
-}
-
-/* ==========================
-    KONTEN DI DALAM BUBBLE
-========================== */
-.chatNama {
-    margin: 0 0 4px 0;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #128c7e;
-}
-
-/* Membungkus pesan & waktu agar sejajar rapi */
-.chatBody {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 8px;
-}
-
-.chatPesan {
-    margin: 0;
-    flex: 1;
-    min-width: 60%;
-    font-size: 14.2px;
-    line-height: 1.4;
-    color: #111b21;
-    white-space: pre-wrap;
-    word-break: break-word;
-}
-
-.chatWaktu {
-    margin: 0;
-    font-size: 11px;
-    color: #667781;
-    white-space: nowrap;
-    user-select: none;
-    margin-bottom: -4px; /* Menurunkan sedikit posisi waktu */
-}
-
-/* ==========================
-    INPUT FIELD
-========================== */
-.chatInput {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    background: #f0f2f5; /* Warna bar input abu-abu WhatsApp */
-}
-
-.chatInput input {
-    flex: 1;
-    margin: 0;
-    padding: 10px 14px;
-    border: none;
-    border-radius: 8px;
-    font-size: 15px;
-    outline: none;
-    background: #ffffff;
-}
-
-.chatInput button {
-    background: #008069;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    font-weight: 600;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.chatInput button:hover {
-    background: #006653;
-}
-
-/* ==========================
-    LOADING & RESPONSIVE
-========================== */
-.chatLoading {
-    text-align: center;
-    padding: 24px;
-    color: #667781;
-    font-size: 14px;
-}
 
 @media (max-width: 600px) {
-    .chatBubble {
+    #chatPage .chatBubble {
         max-width: 85%;
     }
 }
