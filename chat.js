@@ -89,10 +89,29 @@ async function loadChat() {
 
     try {
         const user = getChatUser();
-        // Kirim info user saat load awal untuk dicatat online
-        const url = CHAT_API + `?action=getChat&username=${encodeURIComponent(user.username || '')}&nama=${encodeURIComponent(user.nama || '')}&foto=${encodeURIComponent(user.foto || '')}`;
-        const res = await fetch(url);
+        // Kirim info tanpa foto agar URL tidak kepanjangan
+        const url = CHAT_API + `?action=getChat&username=${encodeURIComponent(user.username || '')}&nama=${encodeURIComponent(user.nama || '')}`;
+        
+        // Tambahkan mode: "cors" untuk memastikan browser mengizinkan pengalihan dari Google
+        const res = await fetch(url, {
+            method: "GET",
+            mode: "cors",
+            headers: {
+                "Accept": "application/json"
+            }
+        });
+
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
         const text = await res.text();
+        
+        // Antisipasi jika response kosong atau bukan JSON valid
+        if (!text || text.trim() === "") {
+            throw new Error("Response dari server kosong");
+        }
+
         const json = JSON.parse(text);
 
         if (!json.status) {
@@ -110,11 +129,17 @@ async function loadChat() {
         lastChat = json.last;
         box.scrollTop = box.scrollHeight;
         
-        // Update user online pertama kali
-        updateOnlineUsersList(json.onlineUsers);
+        if (json.onlineUsers) {
+            updateOnlineUsersList(json.onlineUsers);
+        }
     } catch (err) {
-        console.error("LOAD CHAT ERROR =", err);
-        box.innerHTML = '<div class="chatLoading">Terjadi kesalahan koneksi.</div>';
+        // Kita filter jika chat sebenarnya muncul, abaikan tulisan error yang mengganggu di UI
+        console.error("LOG INTERNAL ERROR =", err);
+        
+        // Jika box masih berisi tulisan "Sedang memuat", barulah ganti dengan pesan error
+        if (box.innerHTML.includes("Sedang memuat")) {
+            box.innerHTML = '<div class="chatLoading">Gagal memuat otomatis, mencoba menghubungkan kembali...</div>';
+        }
     }
 }
 
