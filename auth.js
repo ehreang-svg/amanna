@@ -20,6 +20,12 @@ async function login(){
         }
 
         localStorage.setItem("user", JSON.stringify(user));
+        
+        // PENGATURAN ONLINE INSTAN: Jalankan tepat setelah setItem
+        if (typeof setUserOnlineAwal === "function") {
+            await setUserOnlineAwal();
+        }
+
         loadDashboard(user);
     }catch(err){ alert(err); }
 }
@@ -34,6 +40,11 @@ function cekLogin(){
                                  .replace("/view", "")
                                  .replace("file/d/", "uc?export=view&id=");
             localStorage.setItem("user", JSON.stringify(user));
+        }
+
+        // PENGATURAN ONLINE INSTAN: Otomatis set online jika user me-refresh halaman dashboard
+        if (typeof setUserOnlineAwal === "function") {
+            setUserOnlineAwal();
         }
 
         loadDashboard(user);
@@ -115,7 +126,7 @@ try {
     });
 
     const text = await res.text();
-const json = JSON.parse(text);
+    const json = JSON.parse(text);
 
     if (!json.status) {
         return alert(json.message || "Gagal memperbarui akun");
@@ -129,6 +140,11 @@ const json = JSON.parse(text);
     if (json.foto) currentUser.foto = json.foto;
 
     localStorage.setItem("user", JSON.stringify(currentUser));
+
+    // PENGATURAN ONLINE INSTAN: Kirim foto profil ter-update ke spreadsheet ONLINE
+    if (typeof setUserOnlineAwal === "function") {
+        await setUserOnlineAwal();
+    }
 
     if (fotoInput) fotoInput.value = "";
 
