@@ -1213,44 +1213,35 @@ placeholder="Masukkan NISN">
 </div>
 
 <div class="page hidden" id="chatPage">
-
     <div class="topbar">
-
-        <div class="back" onclick="goBack()">
+        <div class="back" onclick="goBack(); stopChat();">
             &#10229; 
         </div>
-
         <div class="chatTitle">
-            <h2>💬MaaXChat</h2>
+            <h2>💬 MaaXChat</h2>
             <small id="chatStatus">Online</small>
         </div>
-
     </div>
 
-    <div id="chatList">
-
-        <div class="chatLoading">
-            Sedang memuat pesan...
+    <div class="chatMainLayout">
+        
+        <div class="chatRoomArea">
+            <div id="chatList">
+                <div class="chatLoading">Sedang memuat pesan...</div>
+            </div>
+            <div class="chatInput">
+                <input type="text" id="chatText" placeholder="Ketik pesan..." autocomplete="off" spellcheck="false" maxlength="500">
+                <button id="btnSend" onclick="kirimChat()">KIRIM</button>
+            </div>
         </div>
 
+        <div class="chatUserSidebar">
+            <div class="sidebarHeader">
+                Online Users (<span id="userOnlineCount">0</span>)
+            </div>
+            <div id="userOnlineList">
+                </div>
         </div>
-
-    <div class="chatInput">
-
-        <input
-            type="text"
-            id="chatText"
-            placeholder="Ketik pesan..."
-            autocomplete="off"
-            spellcheck="false"
-            maxlength="500">
-
-        <button
-            id="btnSend"
-            onclick="kirimChat()">
-            KIRIM
-        </button>
 
     </div>
-
 </div>
