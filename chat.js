@@ -146,12 +146,12 @@ function renderChat(item) {
 async function loadChatBaru() {
     try {
         const user = getChatUser();
-        // Kirim heartbeat berkala via parameter getChatBaru
+        
+        // Cukup kirim username dan nama saja, hindari mengirim string foto yang panjang lewat GET URL
         const res = await fetch(
             CHAT_API + "?action=getChatBaru&last=" + lastChat +
             `&username=${encodeURIComponent(user.username || '')}` +
-            `&nama=${encodeURIComponent(user.nama || '')}` +
-            `&foto=${encodeURIComponent(user.foto || '')}`
+            `&nama=${encodeURIComponent(user.nama || '')}`
         );
 
         const text = await res.text();
@@ -159,7 +159,6 @@ async function loadChatBaru() {
 
         if (!json.status) return;
 
-        // Perbarui list user online dari data berkala
         if (json.onlineUsers) {
             updateOnlineUsersList(json.onlineUsers);
         }
