@@ -779,6 +779,7 @@ body:has(#chatPage:not(.hidden)) .copyright {
     position: absolute;
     bottom: 1px;
     right: 1px;
+    z-index: 2;
 }
 .statusDot.active {
     background-color: var(--success);
