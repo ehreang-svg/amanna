@@ -471,6 +471,9 @@ tr:hover td {
 /* ==========================================================================
    EXCLUSIVE SCOPED WHATSAPP CHAT STYLE (Mencegah Bentrok Global)
    ========================================================================== */
+/* ==========================================================================
+   EXCLUSIVE SCOPED WHATSAPP CHAT STYLE (Tema Putih - Hijau Bersih)
+   ========================================================================== */
 #chatPage {
     display: flex;
     flex-direction: column;
@@ -479,7 +482,7 @@ tr:hover td {
     max-width: 100% !important; 
     margin: 0 !important;
     padding: 0 !important;
-    background: #f0f2f5;
+    background: #f4f7f6; /* Latar belakang abu kemerahan/kehijauan lembut */
     font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
     overflow: hidden;
     position: fixed;
@@ -593,6 +596,7 @@ body:has(#chatPage:not(.hidden)) .copyright {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    background-color: #f3f7f5; /* Sentuhan hijau pudar tipis untuk area chat feed */
 }
 
 .chatLoading {
@@ -628,6 +632,7 @@ body:has(#chatPage:not(.hidden)) .copyright {
     border: 1px solid var(--border-color);
 }
 
+/* Gelembung Pengirim Lain (Putih Bersih) */
 .chatBubble {
     background: #ffffff;
     padding: 10px 14px;
@@ -636,20 +641,23 @@ body:has(#chatPage:not(.hidden)) .copyright {
     position: relative;
     border: 1px solid rgba(226, 232, 240, 0.6);
 }
+/* Gelembung Saya sendiri (Hijau Mint Lembut Bersih) */
 .chatItem.me .chatBubble {
-    background: #e0f2fe;
+    background: #e6f4f1;
     border-radius: 16px 0px 16px 16px;
-    border-color: #bae6fd;
+    border-color: #cceae4;
 }
 
+/* Nama Pengirim Lain */
 .chatNama {
     font-size: 12px;
     font-weight: 700;
     color: var(--accent-color);
     margin-bottom: 3px;
 }
+/* Nama Saya Sendiri */
 .chatItem.me .chatNama {
-    color: #0369a1;
+    color: #115e59;
 }
 
 .chatBody {
@@ -713,7 +721,7 @@ body:has(#chatPage:not(.hidden)) .copyright {
     padding: 0 24px;
     height: 44px;
     border-radius: 24px;
-    background: var(--primary-gradient);
+    background: var(--primary-gradient); /* Tombol kirim otomatis bergradasi Hijau Teal bawaan */
     font-weight: 700;
 }
 
