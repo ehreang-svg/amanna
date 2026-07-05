@@ -304,10 +304,19 @@ function escapeHtml(text) {
     if (!text) return "";
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
+
 function toggleSidebarMobile() {
     const sidebar = document.querySelector(".chatUserSidebar");
-    if(sidebar) {
-        sidebar.classList.toggle("mobile-open");
+    const overlay = document.querySelector(".sidebar-overlay");
+    if (sidebar && overlay) {
+        const isOpen = sidebar.classList.toggle("mobile-open");
+        if (isOpen) {
+            overlay.style.display = "block";
+            setTimeout(() => overlay.style.opacity = "1", 10);
+        } else {
+            overlay.style.opacity = "0";
+            setTimeout(() => overlay.style.display = "none", 300);
+        }
     }
 }
 
