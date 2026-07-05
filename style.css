@@ -474,11 +474,13 @@ tr:hover td {
 #chatPage {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 40px);
-    max-width: 100% !important; /* Override layout .page global */
-    padding: 0 !important;          /* Override padding .page global */
+    /* Menggunakan dvh agar presisi di browser mobile (mengatasi bug address bar safari/chrome mobile) */
+    height: 100dvh; 
+    max-width: 100% !important; 
+    padding: 0 !important;          
     background: #efeae2;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
 }
 
 /* Topbar khusus di dalam Ruang Chat */
@@ -493,216 +495,31 @@ tr:hover td {
     margin-bottom: 0;
     border-bottom: none;
     box-shadow: 0 1px 3px rgba(0,0,0,.1);
+    height: 60px;
+    box-sizing: border-box;
 }
 
-/* Tombol Back khusus di dalam Ruang Chat */
-#chatPage .back {
-    display: inline-flex;
-    margin-bottom: 0;
-    padding: 4px 8px;
-    font-size: 20px;
-    background: transparent;
-    color: #fff;
+/* Tombol Toggle Sidebar Mobile di Kanan Atas */
+.btn-toggle-online {
+    display: none; /* Default sembunyi di desktop */
+    background: rgba(255, 255, 255, 0.15);
     border: none;
-    border-radius: 0;
-    cursor: pointer;
-}
-#chatPage .back:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-#chatPage .chatTitle {
-    display: flex;
-    flex-direction: column;
-}
-
-#chatPage .chatTitle h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: #fff;
-}
-
-#chatPage .chatTitle small {
-    margin-top: 2px;
-    font-size: 12px;
-    color: rgba(255,255,255,.8);
-}
-
-/* Chat Container Area */
-#chatPage #chatList {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-/* Bubble Items */
-#chatPage .chatItem {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    width: 100%;
-}
-
-#chatPage .chatItem.me {
-    justify-content: flex-end;
-}
-
-#chatPage .chatBubble {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: fit-content;
-    max-width: 75%;
-    padding: 6px 10px 8px;
-    background: #ffffff;
-    border-radius: 0px 8px 8px 8px;
-    box-shadow: 0 1px 1px rgba(0,0,0,.12);
-}
-
-#chatPage .chatItem.me .chatBubble {
-    background: #d9fdd3;
-    border-radius: 8px 0px 8px 8px;
-}
-
-/* Bubble Tails (Ekor Segitiga) */
-#chatPage .chatBubble::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -8px;
-    width: 8px;
-    height: 13px;
-    background: #ffffff;
-    clip-path: polygon(100% 0, 0 0, 100% 100%);
-}
-
-#chatPage .chatItem.me .chatBubble::after {
-    left: auto;
-    right: -8px;
-    background: #d9fdd3;
-    clip-path: polygon(0 0, 0 100%, 100% 0);
-}
-
-#chatPage .chatNama {
-    margin: 0 0 4px 0;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #128c7e;
-}
-
-#chatPage .chatBody {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 8px;
-}
-
-#chatPage .chatPesan {
-    margin: 0;
-    flex: 1;
-    min-width: 60%;
-    font-size: 14.2px;
-    line-height: 1.4;
-    color: #111b21;
-    white-space: pre-wrap;
-    word-break: break-word;
-}
-
-#chatPage .chatWaktu {
-    margin: 0;
-    font-size: 11px;
-    color: #667781;
-    white-space: nowrap;
-    user-select: none;
-    margin-bottom: -4px;
-}
-
-/* Chat Bar Input Khusus */
-#chatPage .chatInput {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    background: #f0f2f5;
-}
-
-#chatPage .chatInput input {
-    flex: 1;
-    margin: 0;
-    padding: 10px 14px;
-    border: none;
-    border-radius: 8px;
-    font-size: 15px;
-    outline: none;
-    background: #ffffff;
-    box-shadow: none; /* Reset shadow global */
-}
-
-#chatPage .chatInput button {
-    width: auto;
-    background: #008069;
     color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 10px 16px;
-    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
     font-size: 14px;
     cursor: pointer;
-    box-shadow: none;
-    transition: background 0.2s;
+    align-items: center;
+    gap: 4px;
 }
 
-#chatPage .chatInput button:hover {
-    background: #006653;
-    transform: none; /* Menghilangkan efek transform bawaan global */
-}
-
-#chatPage .chatLoading {
-    text-align: center;
-    padding: 24px;
-    color: #667781;
-    font-size: 14px;
-}
-
-/* ==========================================================================
-   RESPONSIVE LAYOUT RESPONSES
-   ========================================================================== */
-@media (max-width: 768px) {
-    .page { padding: 16px 12px 100px 12px; }
-    .grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .menu-card { padding: 16px; min-height: 120px; }
-    .profile { flex-direction: column; text-align: center; gap: 12px; }
-    .topbar .title { font-size: 18px; }
-    .jadwal-container, .gridMD { grid-template-columns: 1fr; }
-    .cardMD { padding: 20px; }
-}
-
-@media (max-width: 600px) {
-    #chatPage .chatBubble {
-        max-width: 85%;
-    }
-}
-/* Styling Foto Profil Agar Bulat Sempurna (Chat Room) */
-.chatItem .chatFoto {
-    width: 40px;
-    height: 40px;
-    border-radius: 50% !important; /* Memaksa bulat */
-    object-fit: cover;
-    background: #ffffff;
-    border: 1px solid var(--border-color);
-}
-
-/* Layout Gabungan Chat + Sidebar (Split Mode) */
+/* Layout Utama Gabungan Chat + Sidebar */
 .chatMainLayout {
     display: flex;
     flex: 1;
     overflow: hidden;
-    height: calc(100% - 60px); /* Menyesuaikan tinggi sisa topbar */
+    height: calc(100% - 60px); 
+    position: relative;
 }
 
 /* Area Chat Room (Kiri) */
@@ -712,78 +529,59 @@ tr:hover td {
     flex-direction: column;
     background: #efeae2;
     border-right: 1px solid rgba(0,0,0,0.08);
+    height: 100%;
+}
+
+/* Area Bubble Chat */
+#chatPage #chatList {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 /* Area Sidebar User Online (Kanan) */
 .chatUserSidebar {
     flex: 1;
-    min-width: 240px;
-    background: #004d40; /* Warna gelap matching background tema mockup */
+    min-width: 260px;
+    max-width: 300px;
+    background: #004d40; 
     color: #ffffff;
     display: flex;
     flex-direction: column;
     padding: 16px;
+    box-sizing: border-box;
+    transition: transform 0.3s ease;
+    z-index: 99;
 }
 
-.sidebarHeader {
-    font-size: 15px;
-    font-weight: 600;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    margin-bottom: 12px;
-    color: #e0f2f1;
-}
-
-#userOnlineList {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-/* Item User Di Dalam List */
-.onlineUserItem {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 8px;
-    border-radius: var(--radius-md);
-    transition: background 0.2s;
-}
-
-.onlineUserItem:hover {
-    background: rgba(255,255,255,0.05);
-}
-
-.statusDot {
-    width: 10px;
-    height: 10px;
-    background-color: #10b981; /* Hijau aktif murni */
-    border-radius: 50%;
-    box-shadow: 0 0 8px #10b981;
-}
-
-.userOnlineFoto {
-    width: 36px;
-    height: 36px;
-    border-radius: 50% !important; /* Paksa bulat */
-    object-fit: cover;
-    background: #fff;
-}
-
-.userOnlineNama {
-    font-size: 14px;
-    font-weight: 500;
-    color: #ffffff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Responsive: Jika dibuka dari HP, sembunyikan sidebar agar tidak sempit */
+/* ==========================================================================
+   MEDIA QUERY: RESPONSIVE KHUSUS MOBILE (Presisi HP)
+   ========================================================================== */
 @media (max-width: 768px) {
+    .btn-toggle-online {
+        display: flex; /* Munculkan tombol di HP */
+    }
+
+    /* Ubah sidebar menjadi Overlay Laci Geser dari kanan ke kiri */
     .chatUserSidebar {
-        display: none !important;
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(100%); /* Sembunyi di luar layar kanan */
+        box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    }
+
+    /* Class trigger saat tombol disamping diklik */
+    .chatUserSidebar.mobile-open {
+        transform: translateX(0); /* Geser masuk ke dalam layar */
+    }
+
+    #chatPage .chatBubble {
+        max-width: 85%; /* Bubble chat melebar proporsional di layar kecil */
     }
 }
