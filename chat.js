@@ -280,25 +280,31 @@ function updateOnlineUsersList(users) {
 
     container.innerHTML = "";
     
-    // Hitung jumlah user yang status isOnline-nya bernilai true murni
+    // 1. Hitung jumlah user yang saat ini benar-benar aktif (isOnline === true)
     const activeOnlineCount = users.filter(u => u.isOnline === true).length;
     if (countSpan) countSpan.textContent = activeOnlineCount;
     if (countBadge) countBadge.textContent = activeOnlineCount;
 
-    // ALGORITMA SORTING: Prioritaskan user online di atas, lalu urutkan berdasarkan lastSeen terbaru
+    // 2. ALGORITMA SORTING: Pengguna online bergeser ke atas, lalu urutkan berdasarkan lastSeen terbaru
     users.sort((a, b) => {
         let aOnline = a.isOnline ? 1 : 0;
         let bOnline = b.isOnline ? 1 : 0;
-        if (aOnline !== bOnline) return bOnline - aOnline; // User online bergeser ke baris atas
         
+        if (aOnline !== bOnline) {
+            return bOnline - aOnline; // Yang online (1) akan naik melebihi yang offline (0)
+        }
+        
+        // Jika status onlinenya sama, urutkan berdasarkan waktu lastSeen terbaru
         let timeA = a.lastSeen ? new Date(a.lastSeen).getTime() : 0;
         let timeB = b.lastSeen ? new Date(b.lastSeen).getTime() : 0;
-        return timeB - timeA; // Last seen terbaru bergeser lebih atas
+        return timeB - timeA; 
     });
 
-    // Render ulang komponen item user
+    // 3. Render seluruh daftar user ke dalam komponen HTML
     users.forEach(u => {
         const foto = u.foto && u.foto.trim() !== "" ? u.foto : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+        
+        // Memanfaatkan fungsi formatWaktuRelatif bawaan Anda untuk user yang offline
         let lastSeenText = u.isOnline ? "Sedang Aktif" : (u.lastSeen ? "Aktif " + formatWaktuRelatif(u.lastSeen) : "Offline");
 
         const html = `
