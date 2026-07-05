@@ -469,18 +469,29 @@ tr:hover td {
 }
 
 /* ==========================================================================
-   EXCLUSIVE SCOPED WHATSAPP CHAT STYLE (Mencegah Bentrok)
+   EXCLUSIVE SCOPED WHATSAPP CHAT STYLE (Mencegah Bentrok Global)
    ========================================================================== */
 #chatPage {
     display: flex;
     flex-direction: column;
-    /* Menggunakan dvh agar presisi di browser mobile (mengatasi bug address bar safari/chrome mobile) */
-    height: 100dvh; 
+    height: 100dvh !important; /* Paksa tinggi dynamic viewport */
     max-width: 100% !important; 
-    padding: 0 !important;          
+    margin: 0 !important;
+    padding: 0 !important; /* Override rule padding .page global */
     background: #efeae2;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
+    position: fixed; /* Kunci dilayar agar tidak terpengaruh scroll body global */
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999; /* Berada di bawah .copyright desktop jika diinginkan, tapi di atas page standar */
+}
+
+/* Sembunyikan footer copyright global KHUSUS saat halaman chat sedang aktif */
+body:has(#chatPage:not(.hidden)) .copyright {
+    display: none !important;
 }
 
 /* Topbar khusus di dalam Ruang Chat */
@@ -499,9 +510,24 @@ tr:hover td {
     box-sizing: border-box;
 }
 
+.chatTitle {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.chatTitle h2 {
+    color: #fff !important;
+    font-size: 16px;
+    margin: 0;
+}
+.chatTitle small {
+    color: rgba(255,255,255,0.8);
+    font-size: 12px;
+}
+
 /* Tombol Toggle Sidebar Mobile di Kanan Atas */
 .btn-toggle-online {
-    display: none; /* Default sembunyi di desktop */
+    display: none; 
     background: rgba(255, 255, 255, 0.15);
     border: none;
     color: white;
@@ -511,6 +537,7 @@ tr:hover td {
     cursor: pointer;
     align-items: center;
     gap: 4px;
+    width: auto; /* Reset global button width 100% */
 }
 
 /* Layout Utama Gabungan Chat + Sidebar */
@@ -542,6 +569,29 @@ tr:hover td {
     gap: 8px;
 }
 
+/* Input Bar Component Chat */
+#chatPage .chatInput {
+    background: #f0f2f5;
+    padding: 10px;
+    width: 100%;
+}
+#chatPage .chatInputContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#chatPage .chatInput input[type="text"] {
+    flex: 1;
+    margin-bottom: 0 !important; /* Hapus margin bawah cetakan global input */
+    padding: 12px;
+    border-radius: 8px;
+}
+#chatPage .chatInput button {
+    width: auto; /* Hapus button width 100% global */
+    padding: 12px 20px;
+    background: #008069;
+}
+
 /* Area Sidebar User Online (Kanan) */
 .chatUserSidebar {
     flex: 1;
@@ -557,34 +607,6 @@ tr:hover td {
     z-index: 99;
 }
 
-/* ==========================================================================
-   MEDIA QUERY: RESPONSIVE KHUSUS MOBILE (Presisi HP)
-   ========================================================================== */
-@media (max-width: 768px) {
-    .btn-toggle-online {
-        display: flex; /* Munculkan tombol di HP */
-    }
-
-    /* Ubah sidebar menjadi Overlay Laci Geser dari kanan ke kiri */
-    .chatUserSidebar {
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 260px;
-        transform: translateX(100%); /* Sembunyi di luar layar kanan */
-        box-shadow: -5px 0 15px rgba(0,0,0,0.2);
-    }
-
-    /* Class trigger saat tombol disamping diklik */
-    .chatUserSidebar.mobile-open {
-        transform: translateX(0); /* Geser masuk ke dalam layar */
-    }
-
-    #chatPage .chatBubble {
-        max-width: 85%; /* Bubble chat melebar proporsional di layar kecil */
-    }
-}
 /* Elemen pembungkus gelap saat laci mobile aktif */
 .sidebar-overlay {
     display: none;
@@ -597,11 +619,36 @@ tr:hover td {
     transition: opacity 0.3s ease;
 }
 
+/* ==========================================================================
+   MEDIA QUERY: RESPONSIVE KHUSUS MOBILE (Presisi HP)
+   ========================================================================== */
 @media (max-width: 768px) {
-    /* Ketika sidebar mobile terbuka, tampilkan overlay-nya */
-    .chatUserSidebar.mobile-open ~ .sidebar-overlay,
-    .mobile-open-active { /* memicu overlay muncul jika dipasang class helper */
+    .btn-toggle-online {
+        display: flex; 
+    }
+
+    /* Mengubah sistem pembacaan overlay laci mobile */
+    .chatUserSidebar {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        transform: translateX(100%); 
+        box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+    }
+
+    .chatUserSidebar.mobile-open {
+        transform: translateX(0); 
+    }
+
+    /* Memicu overlay aktif jika class terdeteksi */
+    .chatUserSidebar.mobile-open ~ .sidebar-overlay {
         display: block;
         opacity: 1;
+    }
+
+    #chatPage .chatBubble {
+        max-width: 85%; 
     }
 }
