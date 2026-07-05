@@ -274,10 +274,12 @@ async function loadChatBaru() {
 function updateOnlineUsersList(users) {
     const container = document.getElementById("userOnlineList");
     const countSpan = document.getElementById("userOnlineCount");
+    const countBadge = document.getElementById("userOnlineCountBadge");
     if (!container || !users) return;
 
     container.innerHTML = "";
     if (countSpan) countSpan.textContent = users.length;
+    if (countBadge) countBadge.textContent = users.length;
 
     users.forEach(u => {
         const foto = u.foto && u.foto.trim() !== "" ? u.foto : "https://cdn-icons-png.flaticon.com/512/149/149071.png";
@@ -301,6 +303,12 @@ function formatWaktu(waktu) {
 function escapeHtml(text) {
     if (!text) return "";
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+function toggleSidebarMobile() {
+    const sidebar = document.querySelector(".chatUserSidebar");
+    if(sidebar) {
+        sidebar.classList.toggle("mobile-open");
+    }
 }
 
 window.addEventListener("beforeunload", () => { stopChat(); });
