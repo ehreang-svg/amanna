@@ -585,3 +585,23 @@ tr:hover td {
         max-width: 85%; /* Bubble chat melebar proporsional di layar kecil */
     }
 }
+/* Elemen pembungkus gelap saat laci mobile aktif */
+.sidebar-overlay {
+    display: none;
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 90;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+@media (max-width: 768px) {
+    /* Ketika sidebar mobile terbuka, tampilkan overlay-nya */
+    .chatUserSidebar.mobile-open ~ .sidebar-overlay,
+    .mobile-open-active { /* memicu overlay muncul jika dipasang class helper */
+        display: block;
+        opacity: 1;
+    }
+}
