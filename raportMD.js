@@ -1,4 +1,4 @@
-/* ================= RAPORT MD ================= */
+/* ============== RAPORT MD ============== */
 
 const nilaiInputsMD = [
   "nilai1MD",
