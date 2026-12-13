@@ -503,9 +503,10 @@
     </div>
 
     <div class="btnRowMD" style="margin-top:28px;">
-      <button class="btnMD btnSaveMD" onclick="simpanRaportPAUD()">💾 Simpan Ke Spreadsheet</button>
-      <button class="btnMD" style="background:#0284c7;" onclick="previewRaport()">👁️ Preview Raport</button>
-      <button class="btnMD" style="background:#4f46e5;" onclick="generateRaport()">⚙️ Generate Raport</button>
+      <button type="button" class="btnMD btnSaveMD" onclick="simpanRaportPAUD()">💾 Simpan Ke Spreadsheet</button>
+      <button type="button" class="btnMD" style="background:#0284c7;" onclick="previewRaport()">👁️ Preview Raport</button>
+      <button type="button" class="btnMD" style="background:#4f46e5;" onclick="generateRaport('nama')">📄 Cetak Per Nama</button>
+      <button type="button" class="btnMD" style="background:#4338ca;" onclick="generateRaport('kelas')">📚 Cetak Per Kelas</button>
     </div>
   </div>
 </div>
@@ -667,9 +668,10 @@
     </div>
 
     <div class="btnRowMD" style="margin-top:24px;">
-      <button class="btnMD btnSaveMD" onclick="simpanKognitif()">💾 Simpan Kognitif</button>
-      <button class="btnMD" style="background:#0284c7;" onclick="previewKognitif()">👁️ Preview Kognitif</button>
-      <button class="btnMD" style="background:#4f46e5;" onclick="generateKognitif()">🖨️ Cetak Rapot Kognitif</button>
+      <button type="button" class="btnMD btnSaveMD" onclick="simpanKognitif()">💾 Simpan Kognitif</button>
+      <button type="button" class="btnMD" style="background:#0284c7;" onclick="previewKognitif()">👁️ Preview Kognitif</button>
+      <button type="button" class="btnMD" style="background:#4f46e5;" onclick="generateKognitif('nama')">🖨️ Cetak Per Nama</button>
+      <button type="button" class="btnMD" style="background:#4338ca;" onclick="generateKognitif('kelas')">📚 Cetak Per Kelas</button>
     </div>
   </div>
 </div>
@@ -1262,3 +1264,4 @@ placeholder="Masukkan NISN">
 
     </div> 
 </div>
+```[cite: 2]
