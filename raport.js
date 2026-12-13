@@ -1174,14 +1174,33 @@ pdf.addImage(
     );
 }
 
-async function generateRaport() {
+async function generateRaport(mode = "nama") {
   try {
+    const nama = rNama.value;
+    const kelas = rKelas.value;
+
+    if (!kelas) {
+      alert("Silakan pilih Kelas terlebih dahulu.");
+      return;
+    }
+
+    if (mode === "nama" && !nama) {
+      alert("Silakan pilih Nama Siswa terlebih dahulu.");
+      return;
+    }
+
+    const pesanKonfirmasi = mode === "kelas"
+      ? `Cetak seluruh Raport PAUD untuk kelas ${kelas}?`
+      : `Cetak Raport PAUD untuk ${nama} (${kelas})?`;
+
+    if (!confirm(pesanKonfirmasi)) return;
 
     const payload = {
       action: "generateRaport",
       data: {
-        nama: rNama.value,
-        kelas: rKelas.value
+        mode: mode, // "nama" atau "kelas"
+        nama: mode === "nama" ? nama : "",
+        kelas: kelas
       }
     };
 
@@ -1196,7 +1215,11 @@ async function generateRaport() {
     const hasil = await res.json();
 
     if (hasil.status) {
-      window.open(hasil.url, "_blank");
+      if (hasil.url) {
+        window.open(hasil.url, "_blank");
+      } else if (Array.isArray(hasil.urls)) {
+        hasil.urls.forEach(url => window.open(url, "_blank"));
+      }
     } else {
       alert(hasil.message || "Gagal membuat raport.");
     }
@@ -1207,15 +1230,33 @@ async function generateRaport() {
   }
 }
 
-async function generateKognitif() {
-
+async function generateKognitif(mode = "nama") {
   try {
+    const nama = kNama.value;
+    const kelas = kKelas.value;
+
+    if (!kelas) {
+      alert("Silakan pilih Kelas terlebih dahulu.");
+      return;
+    }
+
+    if (mode === "nama" && !nama) {
+      alert("Silakan pilih Nama Siswa terlebih dahulu.");
+      return;
+    }
+
+    const pesanKonfirmasi = mode === "kelas"
+      ? `Cetak seluruh Raport Kognitif untuk kelas ${kelas}?`
+      : `Cetak Raport Kognitif untuk ${nama} (${kelas})?`;
+
+    if (!confirm(pesanKonfirmasi)) return;
 
     const payload = {
       action: "generateKognitif",
       data: {
-        nama: kNama.value,
-        kelas: kKelas.value
+        mode: mode, // "nama" atau "kelas"
+        nama: mode === "nama" ? nama : "",
+        kelas: kelas
       }
     };
 
@@ -1230,117 +1271,21 @@ async function generateKognitif() {
     const hasil = await res.json();
 
     if (hasil.status) {
-      window.open(hasil.url, "_blank");
+      if (hasil.url) {
+        window.open(hasil.url, "_blank");
+      } else if (Array.isArray(hasil.urls)) {
+        hasil.urls.forEach(url => window.open(url, "_blank"));
+      }
     } else {
       alert(hasil.message || "Gagal membuat dokumen.");
     }
 
   } catch (err) {
-
     console.error(err);
     alert(err.message);
-
   }
-
 }
 
-
-function toggleBahasaInggris() {
-
-    const kelas = String(kKelas.value).trim().toUpperCase();
-    const inputInggris = document.getElementById("kInggris");
-
-    if (kelas === "RA.A") {
-
-        // Kosongkan nilainya
-        inputInggris.value = "";
-
-        // Nonaktifkan input
-        inputInggris.disabled = true;
-
-        // Ubah placeholder
-        inputInggris.placeholder = "Tidak berlaku untuk RA.A";
-
-    } else {
-
-        // Aktifkan kembali
-        inputInggris.disabled = false;
-
-        // Kembalikan placeholder semula
-        inputInggris.placeholder = "Nilai Bahasa Inggris";
-    }
-}
-
-async function simpanKognitif() {
-
-  try {
-
-    const payload = {
-      action: "simpanKognitif",
-      data: {
-        nama: kNama.value,
-        kelas: kKelas.value,
-        semester: kSemester.value,
-        tahun: kTahun.value,
-
-        iqro: kIqro.value,
-        shalat: kShalat.value,
-        surah: kSurah.value,
-        praktek: kPraktek.value,
-        membaca: kMembaca.value,
-        tajwid: kTajwid.value,
-
-        doa: kDoa.value,
-        kitabah: kKitabah.value,
-        dinul: kDinul.value,
-        inggris: kInggris.value,
-        berhitung: kBerhitung.value,
-
-        sehat: kSehat.value,
-        bersih: kBersih.value,
-        disiplin: kDisiplin.value,
-        kerjasama: kKerjasama.value,
-        adaptasi: kAdaptasi.value,
-        vokal: kVokal.value,
-        kreatif: kKreatif.value,
-
-        sakit: kSakit.value,
-        izin: kIzin.value,
-        lain: kLain.value,
-
-        saran: kSaran.value,
-
-        tempat: kTempat.value,
-        tanggal: kTanggal.value,
-        wali: kWali.value,
-        kepsek: kKepsek.value
-      }
-    };
-
-    const res = await fetch(TABUNGAN_API, {
-      method: "POST",
-      headers: {
-        "Content-Type": "text/plain;charset=utf-8"
-      },
-      body: JSON.stringify(payload)
-    });
-
-    const hasil = await res.json();
-
-    if (hasil.status) {
-      alert("Data Kognitif berhasil disimpan.");
-    } else {
-      alert(hasil.message);
-    }
-
-  } catch (err) {
-
-    console.error(err);
-    alert("ERROR: " + err.message);
-
-  }
-
-}
 async function fileToCompressedBase64(file, maxWidth = 800, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
