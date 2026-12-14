@@ -1308,3 +1308,93 @@ async function fileToCompressedBase64(file, maxWidth = 800, quality = 0.7) {
     reader.readAsDataURL(file);
   });
 }
+async function simpanKognitif() {
+  try {
+    const nama = (kNama.value || "").trim();
+    const kelas = (kKelas.value || "").trim();
+    const semester = (kSemester.value || "").trim();
+    const tahun = (kTahun.value || "").trim();
+
+    if (!kelas || !nama) {
+      alert("Pilih Kelas dan Nama Siswa terlebih dahulu.");
+      return;
+    }
+
+    const isRAA = String(kelas).trim().toUpperCase() === "RA.A";
+    const iqro = Number(kIqro.value || 0);
+    const shalat = Number(kShalat.value || 0);
+    const surah = Number(kSurah.value || 0);
+    const praktek = Number(kPraktek.value || 0);
+    const membaca = Number(kMembaca.value || 0);
+    const tajwid = Number(kTajwid.value || 0);
+    const doa = Number(kDoa.value || 0);
+    const kitabah = Number(kKitabah.value || 0);
+    const dinul = Number(kDinul.value || 0);
+    const nilaiInggris = isRAA ? 0 : Number(kInggris.value || 0);
+    const inggris = isRAA ? "-" : nilaiInggris;
+    const berhitung = Number(kBerhitung.value || 0);
+
+    const jumlah =
+      iqro + shalat + surah + praktek + membaca + tajwid +
+      doa + kitabah + dinul + nilaiInggris + berhitung;
+    const jumlahMapel = isRAA ? 10 : 11;
+    const rata = Math.round(jumlah / jumlahMapel);
+
+    const payload = {
+      action: "simpanKognitif",
+      data: {
+        nama,
+        kelas,
+        semester,
+        tahun,
+        iqro,
+        shalat,
+        surah,
+        praktek,
+        membaca,
+        tajwid,
+        doa,
+        kitabah,
+        dinul,
+        inggris,
+        berhitung,
+        jumlah,
+        rata,
+        sehat: kSehat.value,
+        bersih: kBersih.value,
+        disiplin: kDisiplin.value,
+        kerjasama: kKerjasama.value,
+        adaptasi: kAdaptasi.value,
+        vokal: kVokal.value,
+        kreatif: kKreatif.value,
+        sakit: Number(kSakit.value || 0),
+        izin: Number(kIzin.value || 0),
+        lain: Number(kLain.value || 0),
+        saran: kSaran.value,
+        tempat: kTempat.value,
+        tanggal: kTanggal.value,
+        wali: kWali.value,
+        kepsek: kKepsek.value
+      }
+    };
+
+    const res = await fetch(TABUNGAN_API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const hasil = await res.json();
+
+    if (hasil.status) {
+      alert("Data raport kognitif berhasil disimpan.");
+    } else {
+      alert(hasil.message || "Gagal menyimpan data raport kognitif.");
+    }
+  } catch (err) {
+    console.error("Error simpanKognitif:", err);
+    alert("ERROR: " + err.message);
+  }
+}
