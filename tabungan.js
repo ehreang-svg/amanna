@@ -960,26 +960,27 @@ async function loadKelasEditIdentitas() {
 }
 
 function loadNamaEditIdentitas() {
-    const kelas = document.getElementById("editFilterKelas").value;
+    const kelas = document.getElementById("editFilterKelas")?.value || "";
     const jenjang = getJenjangValue("editFilterJenjang");
     const namaSelect = document.getElementById("editFilterNama");
 
+    if (!namaSelect) return;
     namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
-    if (!kelas && !jenjang) return;
+
+    if (!Array.isArray(dataSiswaEdit)) return;
 
     const filtered = dataSiswaEdit.filter(siswa => {
-        const cocokKelas = !kelas || String(siswa.kelas).trim().toLowerCase() === String(kelas).trim().toLowerCase();
+        const cocokKelas = !kelas || String(siswa.kelas || "").trim().toLowerCase() === String(kelas).trim().toLowerCase();
         const cocokJenjang = !jenjang || String(siswa.jenjang || "").trim().toUpperCase() === jenjang;
         return cocokKelas && cocokJenjang;
     });
 
     filtered
-        .sort((a, b) => a.nama.localeCompare(b.nama))
+        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")))
         .forEach(siswa => {
             namaSelect.innerHTML += `<option value="${siswa.nama}">${siswa.nama}</option>`;
         });
 }
-
 function loadEditIdentitas() {
     const nama = document.getElementById("editFilterNama").value;
     const kelas = document.getElementById("editFilterKelas").value;
@@ -1205,4 +1206,41 @@ document.addEventListener("DOMContentLoaded", async () => {
         elEditFilterJenjang.addEventListener("change", loadNamaEditIdentitas);
     }
 });
-```[cite: 1]
+/* ===================== AUTO-SYNC DROPDOWN IDENTITAS & DATA SISWA ===================== */
+
+async function syncMenuIdentitas(pageId) {
+    const target = String(pageId || "").trim();
+
+    if (target === "dataSiswaPage") {
+        await loadDataSiswaPage();
+    } else if (target === "exportIdentitasPage") {
+        await loadDataIdentitas();
+    } else if (target === "editIdentitasPage") {
+        await loadKelasEditIdentitas();
+        const namaSelect = document.getElementById("editFilterNama");
+        if (namaSelect) namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
+    }
+}
+
+// Bungkus fungsi show() dan nav() jika sudah ada agar otomatis memuat data saat halaman dibuka
+(function wrapNavigationFunctions() {
+    if (typeof window.show === "function" && !window.show._wrappedIdentitas) {
+        const origShow = window.show;
+        window.show = function(pageId, ...args) {
+            const res = origShow.apply(this, [pageId, ...args]);
+            syncMenuIdentitas(pageId);
+            return res;
+        };
+        window.show._wrappedIdentitas = true;
+    }
+
+    if (typeof window.nav === "function" && !window.nav._wrappedIdentitas) {
+        const origNav = window.nav;
+        window.nav = function(pageId, ...args) {
+            const res = origNav.apply(this, [pageId, ...args]);
+            syncMenuIdentitas(pageId);
+            return res;
+        };
+        window.nav._wrappedIdentitas = true;
+    }
+})();
