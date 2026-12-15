@@ -5,7 +5,6 @@
 <p>Sistem Informasi Sekolah Modern</p>
 </div>
 
-    
 <!-- LOGIN -->
 <div class="auth-box hidden" id="loginPage">
 <h2>LOGIN AKUN</h2>
@@ -13,7 +12,6 @@
 <input id="p" type="password" placeholder="Password">
 <button onclick="login()">Masuk</button>
 </div>
-
 
 <!-- DASHBOARD -->
 <div class="page hidden" id="dashboard">
@@ -33,7 +31,6 @@
 </div>
 </div>
 
-    
 <div class="jadwal-container">
     <div class="card jadwal-card">
         <h3>Jadwal Saat Ini</h3>
@@ -64,8 +61,8 @@
     <br><br>
 <div class="grid" id="menuBox"></div>
 </div>
-    
-<!--EDIT AKUN-->
+
+<!-- EDIT AKUN -->
 <div class="page hidden" id="editAkun">
 
     <div class="topbar">
@@ -94,7 +91,8 @@
         <button onclick="simpanAkun()">Simpan Perubahan</button>
 
     </div>
-</div>    
+</div>
+
 <!-- SUBMENU -->
 <div class="page hidden" id="submenuPage">
 <div class="back" onclick="goBack()">← Kembali</div>
@@ -226,6 +224,7 @@
     </div>
 
 </div>
+
 <!-- REKAP SISWA -->
 <div class="page hidden" id="rekapSiswaPage">
 
@@ -685,7 +684,8 @@
     <div id="kognitifContainer"></div>
   </div>
 </div>
-<!-- CABUTAN --->
+
+<!-- CABUTAN -->
 <div class="page hidden" id="cabutanPage">
 <div class="back" onclick="goBack()">← Kembali</div>
 <div class="card">
@@ -710,20 +710,19 @@
 </div>
 </div>
 
-
-<!-- Quiz --->
+<!-- Quiz -->
 <div class="page hidden" id="loginQuiz">
 <div class="back" onclick="goBack()">← Kembali</div>
-<h2>LATIHAN SISAWA</h2>
+<h2>LATIHAN SISWA</h2>
     
 <input type="text"
 id="nisn"
 placeholder="Masukkan NISN">
 <button onclick="mulai()">Mulai</button>
 <br><br>
-<div id="siswa" Style="text-align:left";></div>
-<form id="quiz" Style="text-align:left"></form>
-<div id="hasil" Style="text-align:left"></div>
+<div id="siswa" style="text-align:left;"></div>
+<form id="quiz" style="text-align:left;"></form>
+<div id="hasil" style="text-align:left;"></div>
 </div>
 
 <!-- INPUT IDENTITAS SISWA -->
@@ -733,6 +732,12 @@ placeholder="Masukkan NISN">
 
     <div class="card">
         <h2>Input Identitas Siswa</h2>
+
+        <select id="iJenjang">
+            <option value="">Pilih Jenjang / Lembaga</option>
+            <option value="RA">RA</option>
+            <option value="MADRASAH">MADRASAH</option>
+        </select>
 
         <input id="iNamaPanggilan" placeholder="Nama Panggilan">
         <input id="iNama" placeholder="Nama Lengkap">
@@ -836,6 +841,12 @@ placeholder="Masukkan NISN">
 
         <h2>Export Identitas Siswa</h2>
 
+        <select id="filterJenjangIdentitas">
+            <option value="">Semua Jenjang (Otomatis Sesuai Data)</option>
+            <option value="RA">RA</option>
+            <option value="MADRASAH">MADRASAH</option>
+        </select>
+
         <select id="filterKelasIdentitas">
             <option value="">Pilih Kelas</option>
         </select>
@@ -860,13 +871,17 @@ placeholder="Masukkan NISN">
 
 </div>
 
-
 <!-- EDIT IDENTITAS SISWA --> 
 <div class="page hidden" id="editIdentitasPage">
 <div class="toolbar-left data-toolbar">
 <button onclick="show('dataSiswaPage')">Kembali</button></div>
     
 <div class="card"> <h2>Edit Identitas Siswa</h2>
+<select id="editFilterJenjang">
+<option value="">Semua Jenjang</option>
+<option value="RA">RA</option>
+<option value="MADRASAH">MADRASAH</option>
+</select>
 <select id="editFilterKelas" onchange="loadNamaEditIdentitas()">
 <option value="">Pilih Kelas</option>
 </select>
@@ -874,6 +889,12 @@ placeholder="Masukkan NISN">
 <option value="">Pilih Nama</option>
 </select>
 <button onclick="loadEditIdentitas()"> Ambil Data </button> <hr>
+
+<select id="editJenjang">
+<option value="">Pilih Jenjang / Lembaga</option>
+<option value="RA">RA</option>
+<option value="MADRASAH">MADRASAH</option>
+</select>
 <input id="editNamaPanggilan" placeholder="Nama Panggilan">
 <input id="editNama" placeholder="Nama Lengkap">
 <input id="editKelas" placeholder="Kelas">
@@ -909,6 +930,12 @@ placeholder="Masukkan NISN">
         <h2 class="data-title">📚 DATA SISWA</h2>
 
         <div class="table-action">
+            <select id="filterJenjangData" onchange="filterSiswa()">
+                <option value="">🏫 Semua Jenjang</option>
+                <option value="RA">RA</option>
+                <option value="MADRASAH">MADRASAH</option>
+            </select>
+
             <select id="filterKelasData" onchange="filterSiswa()">
                 <option value="">📚 Semua Kelas</option>
             </select>
@@ -931,6 +958,7 @@ placeholder="Masukkan NISN">
                 <tr>
                     <th>No</th>
                     <th>Foto</th>
+                    <th>Jenjang</th>
                     <th>Nama Panggilan</th>
                     <th>Nama Lengkap</th>
                     <th>Kelas</th>
@@ -961,7 +989,6 @@ placeholder="Masukkan NISN">
     </div>
 
 </div>
-
 
 <div id="raportMDPage" class="page">
   <div class="cardMD">
@@ -1264,4 +1291,4 @@ placeholder="Masukkan NISN">
 
     </div> 
 </div>
-```[cite: 2]
+```[cite: 3]
