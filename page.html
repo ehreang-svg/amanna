@@ -841,20 +841,20 @@ placeholder="Masukkan NISN">
 
         <h2>Export Identitas Siswa</h2>
 
-        <select id="filterJenjangIdentitas">
-            <option value="">Semua Jenjang (Otomatis Sesuai Data)</option>
-            <option value="RA">RA</option>
-            <option value="MADRASAH">MADRASAH</option>
-        </select>
+        <!-- Pada exportIdentitasPage -->
+<select id="filterJenjangIdentitas" onchange="loadNamaIdentitas()">
+    <option value="">Semua Jenjang (Otomatis Sesuai Data)</option>
+    <option value="RA">RA</option>
+    <option value="MADRASAH">MADRASAH</option>
+</select>
 
-        <select id="filterKelasIdentitas">
-            <option value="">Pilih Kelas</option>
-        </select>
+<select id="filterKelasIdentitas" onchange="loadNamaIdentitas()">
+    <option value="">Pilih Kelas</option>
+</select>
 
-        <select id="filterNamaIdentitas">
-            <option value="">Pilih Nama Siswa</option>
-        </select>
-
+<select id="filterNamaIdentitas">
+    <option value="">Pilih Nama Siswa</option>
+</select>
         <button onclick="exportIdentitasDipilih()">
             Export Identitas PDF
         </button>
@@ -877,16 +877,18 @@ placeholder="Masukkan NISN">
 <button onclick="show('dataSiswaPage')">Kembali</button></div>
     
 <div class="card"> <h2>Edit Identitas Siswa</h2>
-<select id="editFilterJenjang">
-<option value="">Semua Jenjang</option>
-<option value="RA">RA</option>
-<option value="MADRASAH">MADRASAH</option>
+<select id="editFilterJenjang" onchange="loadNamaEditIdentitas()">
+    <option value="">Semua Jenjang</option>
+    <option value="RA">RA</option>
+    <option value="MADRASAH">MADRASAH</option>
 </select>
+
 <select id="editFilterKelas" onchange="loadNamaEditIdentitas()">
-<option value="">Pilih Kelas</option>
+    <option value="">Pilih Kelas</option>
 </select>
+
 <select id="editFilterNama">
-<option value="">Pilih Nama</option>
+    <option value="">Pilih Nama</option>
 </select>
 <button onclick="loadEditIdentitas()"> Ambil Data </button> <hr>
 
