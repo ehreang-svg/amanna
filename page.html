@@ -134,12 +134,10 @@
 <h2>Absensi Siswa</h2>
 <br>
 
-<!-- PILIH KELAS -->
 <select id="kelasFilter" onchange="filterKelas()">
 <option value="">Pilih Kelas</option>
 </select>
 
-<!-- PILIH SISWA (sesuai kelas) -->
 <select id="namaSiswa" onchange="pilihSiswa()">
 <option value="">Pilih Nama Siswa</option>
 </select>
@@ -236,7 +234,6 @@
 
         <br>
 
-        <!-- FILTER BULAN -->
         <select id="filterBulanSiswa" onchange="loadRekapSiswa()">
             <option value="">Semua Bulan</option>
             <option>Januari</option>
@@ -255,14 +252,12 @@
 
         <br><br>
 
-        <!-- FILTER KELAS -->
         <select id="filterKelas" onchange="gantiKelasRekap()">
             <option value="">Semua Kelas</option>
         </select>
 
         <br><br>
 
-        <!-- FILTER SISWA -->
         <select id="filterNamaSiswaRekap" onchange="loadRekapSiswa()">
             <option value="">Semua Siswa</option>
         </select>
@@ -728,7 +723,7 @@ placeholder="Masukkan NISN">
 <!-- INPUT IDENTITAS SISWA -->
 <div class="page hidden" id="identitasPage">
 <div class="toolbar-left data-toolbar">
-<button onclick="show('dataSiswaPage')">Kembali</button></div>
+<button onclick="bukaHalamanIdentitas('dataSiswaPage')">Kembali</button></div>
 
     <div class="card">
         <h2>Input Identitas Siswa</h2>
@@ -825,36 +820,32 @@ placeholder="Masukkan NISN">
         <button onclick="simpanIdentitasSiswa()">
             Simpan Identitas
         </button>
-        <br><br>
-        <button onclick="exportIdentitasSiswa()">
-            Cetak Identitas
-        </button>
     </div>
 </div>
 
 <!-- PAGE EXPORT IDENTITAS SISWA -->
 <div class="page hidden" id="exportIdentitasPage" >
 <div class="toolbar-left data-toolbar">
-<button onclick="show('dataSiswaPage')">Kembali</button></div>
+<button onclick="bukaHalamanIdentitas('dataSiswaPage')">Kembali</button></div>
 
     <div class="card">
 
         <h2>Export Identitas Siswa</h2>
 
-        <!-- Pada exportIdentitasPage -->
-<select id="filterJenjangIdentitas" onchange="loadNamaIdentitas()">
-    <option value="">Semua Jenjang (Otomatis Sesuai Data)</option>
-    <option value="RA">RA</option>
-    <option value="MADRASAH">MADRASAH</option>
-</select>
+        <select id="filterJenjangIdentitas" onchange="loadNamaIdentitas()">
+            <option value="">Semua Jenjang (Otomatis Sesuai Data)</option>
+            <option value="RA">RA</option>
+            <option value="MADRASAH">MADRASAH</option>
+        </select>
 
-<select id="filterKelasIdentitas" onchange="loadNamaIdentitas()">
-    <option value="">Pilih Kelas</option>
-</select>
+        <select id="filterKelasIdentitas" onchange="loadNamaIdentitas()">
+            <option value="">Pilih Kelas</option>
+        </select>
 
-<select id="filterNamaIdentitas">
-    <option value="">Pilih Nama Siswa</option>
-</select>
+        <select id="filterNamaIdentitas">
+            <option value="">Pilih Nama Siswa</option>
+        </select>
+
         <button onclick="exportIdentitasDipilih()">
             Export Identitas PDF
         </button>
@@ -874,21 +865,19 @@ placeholder="Masukkan NISN">
 <!-- EDIT IDENTITAS SISWA --> 
 <div class="page hidden" id="editIdentitasPage">
 <div class="toolbar-left data-toolbar">
-<button onclick="show('dataSiswaPage')">Kembali</button></div>
+<button onclick="bukaHalamanIdentitas('dataSiswaPage')">Kembali</button></div>
     
 <div class="card"> <h2>Edit Identitas Siswa</h2>
 <select id="editFilterJenjang" onchange="loadNamaEditIdentitas()">
-    <option value="">Semua Jenjang</option>
-    <option value="RA">RA</option>
-    <option value="MADRASAH">MADRASAH</option>
+<option value="">Semua Jenjang</option>
+<option value="RA">RA</option>
+<option value="MADRASAH">MADRASAH</option>
 </select>
-
 <select id="editFilterKelas" onchange="loadNamaEditIdentitas()">
-    <option value="">Pilih Kelas</option>
+<option value="">Pilih Kelas</option>
 </select>
-
 <select id="editFilterNama">
-    <option value="">Pilih Nama</option>
+<option value="">Pilih Nama</option>
 </select>
 <button onclick="loadEditIdentitas()"> Ambil Data </button> <hr>
 
@@ -945,9 +934,9 @@ placeholder="Masukkan NISN">
 
         <div class="data-toolbar">
             <button class="btn-small btn-back" onclick="goBack()">⬅</button>
-            <button class="btn-small btn-add" onclick="show('identitasPage')">➕ Tambah</button>
-            <button class="btn-small btn-edit" onclick="show('editIdentitasPage')">✏️ Edit</button>
-            <button class="btn-small btn-print" onclick="show('exportIdentitasPage')">🖨 Cetak</button>
+            <button class="btn-small btn-add" onclick="bukaHalamanIdentitas('identitasPage')">➕ Tambah</button>
+            <button class="btn-small btn-edit" onclick="bukaHalamanIdentitas('editIdentitasPage')">✏️ Edit</button>
+            <button class="btn-small btn-print" onclick="bukaHalamanIdentitas('exportIdentitasPage')">🖨 Cetak</button>
         </div>
 
     </div>
@@ -992,7 +981,7 @@ placeholder="Masukkan NISN">
 
 </div>
 
-<div id="raportMDPage" class="page">
+<div id="raportMDPage" class="page hidden">
   <div class="cardMD">
     
     <button class="back" onclick="goBack()" style="margin-bottom: 24px;">
@@ -1293,4 +1282,3 @@ placeholder="Masukkan NISN">
 
     </div> 
 </div>
-```[cite: 3]
