@@ -6,16 +6,43 @@ let dataSiswaIdentitas = [];
 let dataSiswaEdit = [];
 let dataSiswaGlobal = [];
 
+function getEl(id) {
+    return document.getElementById(id);
+}
+
 function getJenjangValue(id) {
-    const el = document.getElementById(id);
+    const el = getEl(id);
     return el ? String(el.value || "").trim().toUpperCase() : "";
+}
+
+function isiDropdownKelas(selectEl, daftarSiswa, labelDefault = "Pilih Kelas") {
+    if (!selectEl) return;
+    const nilaiSebelumnya = selectEl.value;
+    selectEl.innerHTML = `<option value="">${labelDefault}</option>`;
+
+    const kelasUnik = [...new Set(
+        (daftarSiswa || [])
+            .map(s => String(s.kelas || "").trim())
+            .filter(Boolean)
+    )].sort((a, b) => a.localeCompare(b, "id"));
+
+    kelasUnik.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k;
+        selectEl.appendChild(opt);
+    });
+
+    if (nilaiSebelumnya && kelasUnik.includes(nilaiSebelumnya)) {
+        selectEl.value = nilaiSebelumnya;
+    }
 }
 
 /* ===================== TABUNGAN SISWA ===================== */
 
 async function loadKelasTabungan() {
     try {
-        const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
         const data = await res.json();
 
         if (!data.status) {
@@ -24,14 +51,10 @@ async function loadKelasTabungan() {
         }
 
         dataSiswaTabungan = data.data || [];
-        const kelasUnik = [...new Set(dataSiswaTabungan.map(x => x.kelas).filter(Boolean))].sort();
+        isiDropdownKelas(getEl("tabKelas"), dataSiswaTabungan, "Pilih Kelas");
 
-        tabKelas.innerHTML = `<option value="">Pilih Kelas</option>`;
-        kelasUnik.forEach(k => {
-            tabKelas.innerHTML += `<option value="${k}">${k}</option>`;
-        });
-
-        tabNama.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
+        const tabNamaEl = getEl("tabNama");
+        if (tabNamaEl) tabNamaEl.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
     } catch (err) {
         console.error(err);
     }
@@ -39,45 +62,43 @@ async function loadKelasTabungan() {
 
 async function simpanTabungan() {
     try {
-        const nama = tabNama.value.trim();
-        const kelas = tabKelas.value.trim();
-        const nominal = Number(tabNominal.value);
+        const tabNamaEl = getEl("tabNama");
+        const tabKelasEl = getEl("tabKelas");
+        const tabNominalEl = getEl("tabNominal");
+
+        const nama = (tabNamaEl?.value || "").trim();
+        const kelas = (tabKelasEl?.value || "").trim();
+        const nominal = Number(tabNominalEl?.value || 0);
 
         if (!kelas) {
             alert("Pilih kelas terlebih dahulu");
             return;
         }
-
         if (!nama) {
             alert("Pilih siswa terlebih dahulu");
             return;
         }
-
         if (!nominal || nominal <= 0) {
             alert("Nominal tabungan tidak valid");
             return;
         }
 
-        const payload = {
-            action: "inputTabungan",
-            nama: nama,
-            kelas: kelas,
-            nominal: nominal
-        };
-
         const res = await fetch(TABUNGAN_API, {
             method: "POST",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
-            body: JSON.stringify(payload)
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+                action: "inputTabungan",
+                nama,
+                kelas,
+                nominal
+            })
         });
 
         const hasil = await res.json();
         alert(hasil.message);
 
         if (hasil.status) {
-            tabNominal.value = "";
+            if (tabNominalEl) tabNominalEl.value = "";
             await loadRekapTabungan();
         }
     } catch (err) {
@@ -87,44 +108,47 @@ async function simpanTabungan() {
 }
 
 function loadNamaTabungan() {
-    const kelas = tabKelas.value.trim();
-    tabNama.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
+    const kelas = (getEl("tabKelas")?.value || "").trim();
+    const tabNamaEl = getEl("tabNama");
+    if (!tabNamaEl) return;
 
+    tabNamaEl.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
     if (!kelas) return;
 
     const siswa = dataSiswaTabungan
         .filter(s => String(s.kelas || "").trim() === kelas)
-        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")));
+        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || ""), "id"));
 
     siswa.forEach(s => {
         if (!s.nama) return;
-        tabNama.innerHTML += `<option value="${s.nama}">${s.nama}</option>`;
+        const opt = document.createElement("option");
+        opt.value = s.nama;
+        opt.textContent = s.nama;
+        tabNamaEl.appendChild(opt);
     });
 }
 
 async function loadFilterKelasTabungan() {
     try {
-        const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
         const data = await res.json();
         if (!data.status) return;
 
         dataSiswaTabungan = data.data || [];
-        const kelasUnik = [...new Set(dataSiswaTabungan.map(x => x.kelas).filter(Boolean))].sort();
-
-        filterKelasTabungan.innerHTML = '<option value="">Semua Kelas</option>';
-        kelasUnik.forEach(k => {
-            filterKelasTabungan.innerHTML += `<option value="${k}">${k}</option>`;
-        });
+        const filterKelasEl = getEl("filterKelasTabungan");
+        isiDropdownKelas(filterKelasEl, dataSiswaTabungan, "Semua Kelas");
 
         const user = JSON.parse(localStorage.getItem("user") || "{}");
         if ((user.status || "").toLowerCase() === "siswa") {
-            filterKelasTabungan.innerHTML = `<option value="${user.kelas}">${user.kelas}</option>`;
-            filterKelasTabungan.disabled = true;
-
-            const filterNamaEl = document.getElementById("filterNamaTabungan");
-            filterNamaEl.innerHTML = `<option value="${user.nama}">${user.nama}</option>`;
-            filterNamaEl.disabled = true;
-
+            if (filterKelasEl) {
+                filterKelasEl.innerHTML = `<option value="${user.kelas}">${user.kelas}</option>`;
+                filterKelasEl.disabled = true;
+            }
+            const filterNamaEl = getEl("filterNamaTabungan");
+            if (filterNamaEl) {
+                filterNamaEl.innerHTML = `<option value="${user.nama}">${user.nama}</option>`;
+                filterNamaEl.disabled = true;
+            }
             await loadRekapTabungan();
             return;
         }
@@ -137,29 +161,35 @@ async function loadFilterKelasTabungan() {
 }
 
 function loadFilterNamaTabungan() {
-    const kelas = document.getElementById("filterKelasTabungan").value;
-    const selectNama = document.getElementById("filterNamaTabungan");
+    const kelas = getEl("filterKelasTabungan")?.value || "";
+    const selectNama = getEl("filterNamaTabungan");
+    if (!selectNama) return;
 
     selectNama.innerHTML = '<option value="">Semua Siswa</option>';
 
     let siswa = [...dataSiswaTabungan];
     if (kelas) {
-        siswa = siswa.filter(s => String(s.kelas).trim() === String(kelas).trim());
+        siswa = siswa.filter(s => String(s.kelas || "").trim() === String(kelas).trim());
     }
 
-    const namaUnik = [...new Set(siswa.map(s => s.nama).filter(Boolean))].sort();
+    const namaUnik = [...new Set(siswa.map(s => s.nama).filter(Boolean))]
+        .sort((a, b) => String(a).localeCompare(String(b), "id"));
+
     namaUnik.forEach(nama => {
-        selectNama.innerHTML += `<option value="${nama}">${nama}</option>`;
+        const opt = document.createElement("option");
+        opt.value = nama;
+        opt.textContent = nama;
+        selectNama.appendChild(opt);
     });
 }
 
 async function loadRekapTabungan() {
     try {
         const user = JSON.parse(localStorage.getItem("user") || "{}");
-        let nama = document.getElementById("filterNamaTabungan").value;
-        let kelas = document.getElementById("filterKelasTabungan").value;
-        const bulan = document.getElementById("filterBulanTabungan").value;
-        const tanggal = document.getElementById("filterTanggalTabungan").value;
+        let nama = getEl("filterNamaTabungan")?.value || "";
+        let kelas = getEl("filterKelasTabungan")?.value || "";
+        const bulan = getEl("filterBulanTabungan")?.value || "";
+        const tanggal = getEl("filterTanggalTabungan")?.value || "";
 
         if ((user.status || "").toLowerCase() === "siswa") {
             nama = user.nama;
@@ -184,7 +214,8 @@ async function loadRekapTabungan() {
         });
 
         html += `<tr><th colspan="3">TOTAL</th><th>Rp ${total.toLocaleString("id-ID")}</th></tr></table>`;
-        rekapTabunganBox.innerHTML = html;
+        const box = getEl("rekapTabunganBox");
+        if (box) box.innerHTML = html;
     } catch (err) {
         alert(err);
     }
@@ -197,10 +228,10 @@ async function exportTabunganFilter() {
     const doc = new jsPDF({ orientation: "landscape", unit: "cm", format: [10, 15] });
 
     const user = JSON.parse(localStorage.getItem("user") || "{}");
-    let nama = document.getElementById("filterNamaTabungan").value || "-";
-    let kelas = document.getElementById("filterKelasTabungan").value || "-";
-    const bulanValue = document.getElementById("filterBulanTabungan").value || "";
-    const tanggalValue = document.getElementById("filterTanggalTabungan").value || "";
+    let nama = getEl("filterNamaTabungan")?.value || "-";
+    let kelas = getEl("filterKelasTabungan")?.value || "-";
+    const bulanValue = getEl("filterBulanTabungan")?.value || "";
+    const tanggalValue = getEl("filterTanggalTabungan")?.value || "";
 
     if ((user.status || "").toLowerCase() === "siswa") {
         nama = user.nama;
@@ -284,8 +315,8 @@ async function exportTabunganFilter() {
 
 async function cetakKwitansi() {
     try {
-        const namaFilter = document.getElementById("filterNamaTabungan").value;
-        const kelasFilter = document.getElementById("filterKelasTabungan").value;
+        const namaFilter = getEl("filterNamaTabungan")?.value || "";
+        const kelasFilter = getEl("filterKelasTabungan")?.value || "";
 
         if (!namaFilter || !kelasFilter) {
             alert("Pilih siswa terlebih dahulu");
@@ -413,9 +444,9 @@ async function exportBukuTabungan() {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "landscape", unit: "cm", format: [10, 15] });
 
-    const nama = document.getElementById("filterNamaTabungan").value || "-";
-    const kelas = document.getElementById("filterKelasTabungan").value || "-";
-    const bulanValue = document.getElementById("filterBulanTabungan").value || "";
+    const nama = getEl("filterNamaTabungan")?.value || "-";
+    const kelas = getEl("filterKelasTabungan")?.value || "-";
+    const bulanValue = getEl("filterBulanTabungan")?.value || "";
     const namaBulan = {
         "01": "Januari", "02": "Februari", "03": "Maret", "04": "April",
         "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus",
@@ -524,7 +555,7 @@ async function exportBukuTabungan() {
 
 async function loadKelasCabutan() {
     try {
-        const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
         const result = await res.json();
 
         if (!result.status) {
@@ -533,17 +564,10 @@ async function loadKelasCabutan() {
         }
 
         dataSiswaCabutan = result.data || [];
-        const cabKelas = document.getElementById("cabKelas");
-        const cabNama = document.getElementById("cabNama");
+        isiDropdownKelas(getEl("cabKelas"), dataSiswaCabutan, "Pilih Kelas");
 
-        cabKelas.innerHTML = `<option value="">Pilih Kelas</option>`;
-        const kelasUnik = [...new Set(dataSiswaCabutan.map(x => x.kelas).filter(Boolean))].sort();
-
-        kelasUnik.forEach(kelas => {
-            cabKelas.innerHTML += `<option value="${kelas}">${kelas}</option>`;
-        });
-
-        cabNama.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
+        const cabNama = getEl("cabNama");
+        if (cabNama) cabNama.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
     } catch (err) {
         console.error(err);
         alert(err);
@@ -551,15 +575,18 @@ async function loadKelasCabutan() {
 }
 
 function loadNamaCabutan() {
-    const cabKelas = document.getElementById("cabKelas");
-    const cabNama = document.getElementById("cabNama");
-    const kelas = cabKelas.value;
+    const kelas = getEl("cabKelas")?.value || "";
+    const cabNama = getEl("cabNama");
+    if (!cabNama) return;
 
     cabNama.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
-    const daftar = dataSiswaCabutan.filter(x => String(x.kelas).trim() === String(kelas).trim());
+    const daftar = dataSiswaCabutan.filter(x => String(x.kelas || "").trim() === String(kelas).trim());
 
     daftar.forEach(siswa => {
-        cabNama.innerHTML += `<option value="${siswa.nama}">${siswa.nama}</option>`;
+        const opt = document.createElement("option");
+        opt.value = siswa.nama;
+        opt.textContent = siswa.nama;
+        cabNama.appendChild(opt);
     });
 }
 
@@ -567,10 +594,10 @@ async function simpanCabutan() {
     try {
         const payload = {
             action: "inputCabutan",
-            nama: document.getElementById("cabNama").value,
-            kelas: document.getElementById("cabKelas").value,
-            jenis: document.getElementById("cabJenis").value,
-            nominal: Number(document.getElementById("cabNominal").value || 0)
+            nama: getEl("cabNama")?.value || "",
+            kelas: getEl("cabKelas")?.value || "",
+            jenis: getEl("cabJenis")?.value || "",
+            nominal: Number(getEl("cabNominal")?.value || 0)
         };
 
         if (!payload.nama) {
@@ -580,9 +607,7 @@ async function simpanCabutan() {
 
         const res = await fetch(TABUNGAN_API, {
             method: "POST",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify(payload)
         });
 
@@ -590,7 +615,8 @@ async function simpanCabutan() {
         alert(hasil.message);
 
         if (hasil.status) {
-            document.getElementById("cabNominal").value = 0;
+            const cabNominal = getEl("cabNominal");
+            if (cabNominal) cabNominal.value = 0;
         }
     } catch (err) {
         console.error(err);
@@ -604,11 +630,12 @@ async function simpanIdentitasSiswa() {
     try {
         const jenjang = getJenjangValue("iJenjang");
         if (!jenjang) {
-            alert("Pilih Jenjang (RA / Madrasah) terlebih dahulu");
+            alert("Pilih Jenjang (RA / MADRASAH) terlebih dahulu");
             return;
         }
 
-        const fotoFile = document.getElementById("iFoto").files[0];
+        const fotoInput = getEl("iFoto");
+        const fotoFile = fotoInput?.files?.[0];
         let fotoBase64 = "";
 
         if (fotoFile) {
@@ -620,37 +647,35 @@ async function simpanIdentitasSiswa() {
         }
 
         const data = {
-            jenjang: jenjang,
-            namaPanggilan: document.getElementById("iNamaPanggilan").value,
-            nama: document.getElementById("iNama").value,
-            kelas: document.getElementById("iKelas").value,
-            nik: document.getElementById("iNik").value,
-            nisn: document.getElementById("iNisn").value,
-            jenisKelamin: document.getElementById("iGender").value,
-            ttl: document.getElementById("iTTL").value,
-            agama: document.getElementById("iAgama").value,
-            anakKe: document.getElementById("iAnakKe").value,
-            tahunMasuk: document.getElementById("iTahunMasuk").value,
-            namaAyah: document.getElementById("iAyah").value,
-            namaIbu: document.getElementById("iIbu").value,
-            pekerjaanAyah: document.getElementById("iKerjaAyah").value,
-            pekerjaanIbu: document.getElementById("iKerjaIbu").value,
-            desa: document.getElementById("iDesa").value,
-            kecamatan: document.getElementById("iKecamatan").value,
-            kabupaten: document.getElementById("iKabupaten").value,
-            provinsi: document.getElementById("iProvinsi").value,
-            kodePos: document.getElementById("iKodePos").value,
+            jenjang,
+            namaPanggilan: getEl("iNamaPanggilan")?.value || "",
+            nama: getEl("iNama")?.value || "",
+            kelas: getEl("iKelas")?.value || "",
+            nik: getEl("iNik")?.value || "",
+            nisn: getEl("iNisn")?.value || "",
+            jenisKelamin: getEl("iGender")?.value || "",
+            ttl: getEl("iTTL")?.value || "",
+            agama: getEl("iAgama")?.value || "",
+            anakKe: getEl("iAnakKe")?.value || "",
+            tahunMasuk: getEl("iTahunMasuk")?.value || "",
+            namaAyah: getEl("iAyah")?.value || "",
+            namaIbu: getEl("iIbu")?.value || "",
+            pekerjaanAyah: getEl("iKerjaAyah")?.value || "",
+            pekerjaanIbu: getEl("iKerjaIbu")?.value || "",
+            desa: getEl("iDesa")?.value || "",
+            kecamatan: getEl("iKecamatan")?.value || "",
+            kabupaten: getEl("iKabupaten")?.value || "",
+            provinsi: getEl("iProvinsi")?.value || "",
+            kodePos: getEl("iKodePos")?.value || "",
             foto: fotoBase64
         };
 
         const res = await fetch(TABUNGAN_API, {
             method: "POST",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
                 action: "simpanIdentitasSiswa",
-                data: data
+                data
             })
         });
 
@@ -658,28 +683,12 @@ async function simpanIdentitasSiswa() {
         alert(hasil.message || "Data berhasil disimpan");
 
         [
-            "iJenjang",
-            "iNamaPanggilan",
-            "iNama",
-            "iKelas",
-            "iNik",
-            "iNisn",
-            "iGender",
-            "iTTL",
-            "iAgama",
-            "iAnakKe",
-            "iTahunMasuk",
-            "iAyah",
-            "iIbu",
-            "iKerjaAyah",
-            "iKerjaIbu",
-            "iDesa",
-            "iKecamatan",
-            "iKabupaten",
-            "iProvinsi",
-            "iKodePos"
+            "iJenjang", "iNamaPanggilan", "iNama", "iKelas", "iNik", "iNisn",
+            "iGender", "iTTL", "iAgama", "iAnakKe", "iTahunMasuk", "iAyah",
+            "iIbu", "iKerjaAyah", "iKerjaIbu", "iDesa", "iKecamatan",
+            "iKabupaten", "iProvinsi", "iKodePos"
         ].forEach(id => {
-            const el = document.getElementById(id);
+            const el = getEl(id);
             if (!el) return;
             if (el.tagName === "SELECT") {
                 el.selectedIndex = 0;
@@ -688,7 +697,6 @@ async function simpanIdentitasSiswa() {
             }
         });
 
-        const fotoInput = document.getElementById("iFoto");
         if (fotoInput) fotoInput.value = "";
     } catch (err) {
         console.error(err);
@@ -729,8 +737,8 @@ async function exportIdentitasSiswa(nama, kelas, jenjang = "") {
 }
 
 async function exportIdentitasDipilih() {
-    const nama = document.getElementById("filterNamaIdentitas").value;
-    const kelas = document.getElementById("filterKelasIdentitas").value;
+    const nama = getEl("filterNamaIdentitas")?.value || "";
+    const kelas = getEl("filterKelasIdentitas")?.value || "";
     const jenjang = getJenjangValue("filterJenjangIdentitas");
 
     if (!nama || !kelas) {
@@ -742,43 +750,42 @@ async function exportIdentitasDipilih() {
 }
 
 async function loadDataIdentitas() {
-    const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
-    const result = await res.json();
+    try {
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
+        const result = await res.json();
 
-    dataSiswaIdentitas = result.data || [];
+        dataSiswaIdentitas = result.data || [];
+        isiDropdownKelas(getEl("filterKelasIdentitas"), dataSiswaIdentitas, "Pilih Kelas");
 
-    const kelasSelect = document.getElementById("filterKelasIdentitas");
-    const namaSelect = document.getElementById("filterNamaIdentitas");
-
-    if (kelasSelect) {
-        kelasSelect.innerHTML = `<option value="">Pilih Kelas</option>`;
-        const kelasUnik = [...new Set(dataSiswaIdentitas.map(x => x.kelas).filter(Boolean))].sort();
-        kelasUnik.forEach(k => {
-            kelasSelect.innerHTML += `<option value="${k}">${k}</option>`;
-        });
-    }
-
-    if (namaSelect) {
-        namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
+        const namaSelect = getEl("filterNamaIdentitas");
+        if (namaSelect) namaSelect.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
+    } catch (err) {
+        console.error("Gagal memuat data identitas:", err);
     }
 }
 
 function loadNamaIdentitas() {
-    const kelas = document.getElementById("filterKelasIdentitas").value;
+    const kelas = getEl("filterKelasIdentitas")?.value || "";
     const jenjang = getJenjangValue("filterJenjangIdentitas");
-    const namaSelect = document.getElementById("filterNamaIdentitas");
+    const namaSelect = getEl("filterNamaIdentitas");
+    if (!namaSelect) return;
 
-    namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
+    namaSelect.innerHTML = `<option value="">Pilih Nama Siswa</option>`;
 
     const hasil = dataSiswaIdentitas.filter(s => {
-        const cocokKelas = !kelas || String(s.kelas).trim() === String(kelas).trim();
+        const cocokKelas = !kelas || String(s.kelas || "").trim() === String(kelas).trim();
         const cocokJenjang = !jenjang || String(s.jenjang || "").trim().toUpperCase() === jenjang;
         return cocokKelas && cocokJenjang;
     });
 
-    hasil.forEach(s => {
-        namaSelect.innerHTML += `<option value="${s.nama}">${s.nama}</option>`;
-    });
+    hasil
+        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || ""), "id"))
+        .forEach(s => {
+            const opt = document.createElement("option");
+            opt.value = s.nama;
+            opt.textContent = s.nama;
+            namaSelect.appendChild(opt);
+        });
 }
 
 async function loadKartuSiswa(nama, kelas) {
@@ -793,21 +800,21 @@ async function loadKartuSiswa(nama, kelas) {
     }
 
     const d = json.data;
-    document.getElementById("out-nama").textContent = ": " + d.nama;
-    document.getElementById("out-nik").textContent = ": " + d.nik;
-    document.getElementById("out-ttl").textContent = ": " + d.ttl;
-    document.getElementById("out-ayah").textContent = ": " + d.namaAyah;
+    if (getEl("out-nama")) getEl("out-nama").textContent = ": " + (d.nama || "");
+    if (getEl("out-nik")) getEl("out-nik").textContent = ": " + (d.nik || "");
+    if (getEl("out-ttl")) getEl("out-ttl").textContent = ": " + (d.ttl || "");
+    if (getEl("out-ayah")) getEl("out-ayah").textContent = ": " + (d.namaAyah || "");
 
-    if (d.foto) {
-        const foto = document.getElementById("card-photo");
+    if (d.foto && getEl("card-photo")) {
+        const foto = getEl("card-photo");
         foto.style.backgroundImage = `url(${d.foto})`;
         foto.textContent = "";
     }
 }
 
 async function exportKartuSiswa() {
-    const nama = document.getElementById("filterNamaIdentitas").value;
-    const kelas = document.getElementById("filterKelasIdentitas").value;
+    const nama = getEl("filterNamaIdentitas")?.value || "";
+    const kelas = getEl("filterKelasIdentitas")?.value || "";
 
     if (!nama || !kelas) {
         alert("Pilih kelas dan nama siswa terlebih dahulu.");
@@ -828,14 +835,14 @@ async function exportKartuSiswa() {
 }
 
 async function exportKartuKelas() {
-    const kelas = document.getElementById("filterKelasIdentitas").value;
+    const kelas = getEl("filterKelasIdentitas")?.value || "";
 
     if (!kelas) {
         alert("Pilih kelas terlebih dahulu.");
         return;
     }
 
-    if (!confirm("Cetak seluruh kartu siswa kelas " + kelas + " ?")) return;
+    if (!confirm(`Cetak seluruh kartu siswa kelas ${kelas} ?`)) return;
 
     const res = await fetch(
         `${TABUNGAN_API}?action=exportKartuKelas&kelas=${encodeURIComponent(kelas)}`
@@ -847,14 +854,14 @@ async function exportKartuKelas() {
         return;
     }
 
-    alert("Berhasil membuat " + json.jumlahSiswa + " kartu siswa.");
+    alert(`Berhasil membuat ${json.jumlahSiswa} kartu siswa.`);
     window.open(json.pdfUrl, "_blank");
 }
 
 async function updateIdentitasSiswa() {
     try {
-        const fotoInput = document.getElementById("editFoto");
-        const file = fotoInput ? fotoInput.files[0] : null;
+        const fotoInput = getEl("editFoto");
+        const file = fotoInput?.files?.[0] || null;
         let foto = "";
 
         if (file) {
@@ -862,11 +869,11 @@ async function updateIdentitasSiswa() {
         }
 
         const jenjang = getJenjangValue("editJenjang");
-        const nama = document.getElementById("editNama").value.trim();
-        const kelas = document.getElementById("editKelas").value.trim();
+        const nama = (getEl("editNama")?.value || "").trim();
+        const kelas = (getEl("editKelas")?.value || "").trim();
 
         if (!jenjang) {
-            alert("Jenjang (RA / Madrasah) wajib dipilih");
+            alert("Jenjang (RA / MADRASAH) wajib dipilih");
             return;
         }
         if (!nama) {
@@ -879,41 +886,37 @@ async function updateIdentitasSiswa() {
         }
 
         const data = {
-            jenjang: jenjang,
-            namaPanggilan: document.getElementById("editNamaPanggilan").value,
-            nama: nama,
-            kelas: kelas,
-            nik: document.getElementById("editNik").value,
-            nisn: document.getElementById("editNisn").value,
-            jenisKelamin: document.getElementById("editGender").value,
-            ttl: document.getElementById("editTTL").value,
-            agama: document.getElementById("editAgama").value,
-            anakKe: document.getElementById("editAnakKe").value,
-            tahunMasuk: document.getElementById("editTahunMasuk").value,
-            namaAyah: document.getElementById("editAyah").value,
-            namaIbu: document.getElementById("editIbu").value,
-            pekerjaanAyah: document.getElementById("editKerjaAyah").value,
-            pekerjaanIbu: document.getElementById("editKerjaIbu").value,
-            desa: document.getElementById("editDesa").value,
-            kecamatan: document.getElementById("editKecamatan").value,
-            kabupaten: document.getElementById("editKabupaten").value,
-            provinsi: document.getElementById("editProvinsi").value,
-            kodePos: document.getElementById("editKodePos").value,
-            foto: foto
+            jenjang,
+            namaPanggilan: getEl("editNamaPanggilan")?.value || "",
+            nama,
+            kelas,
+            nik: getEl("editNik")?.value || "",
+            nisn: getEl("editNisn")?.value || "",
+            jenisKelamin: getEl("editGender")?.value || "",
+            ttl: getEl("editTTL")?.value || "",
+            agama: getEl("editAgama")?.value || "",
+            anakKe: getEl("editAnakKe")?.value || "",
+            tahunMasuk: getEl("editTahunMasuk")?.value || "",
+            namaAyah: getEl("editAyah")?.value || "",
+            namaIbu: getEl("editIbu")?.value || "",
+            pekerjaanAyah: getEl("editKerjaAyah")?.value || "",
+            pekerjaanIbu: getEl("editKerjaIbu")?.value || "",
+            desa: getEl("editDesa")?.value || "",
+            kecamatan: getEl("editKecamatan")?.value || "",
+            kabupaten: getEl("editKabupaten")?.value || "",
+            provinsi: getEl("editProvinsi")?.value || "",
+            kodePos: getEl("editKodePos")?.value || "",
+            foto
         };
 
         const bodyData = JSON.stringify({
             action: "updateIdentitasSiswa",
-            data: data
+            data
         });
-
-        console.log("Payload Size:", (bodyData.length / 1024).toFixed(2), "KB");
 
         const res = await fetch(TABUNGAN_API, {
             method: "POST",
-            headers: {
-                "Content-Type": "text/plain;charset=utf-8"
-            },
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: bodyData
         });
 
@@ -936,7 +939,7 @@ async function updateIdentitasSiswa() {
 
 async function loadKelasEditIdentitas() {
     try {
-        const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
         const result = await res.json();
 
         if (!result.status) {
@@ -945,14 +948,7 @@ async function loadKelasEditIdentitas() {
         }
 
         dataSiswaEdit = result.data || [];
-        const kelasSelect = document.getElementById("editFilterKelas");
-
-        kelasSelect.innerHTML = `<option value="">Pilih Kelas</option>`;
-        const kelasUnik = [...new Set(dataSiswaEdit.map(s => s.kelas).filter(Boolean))].sort();
-
-        kelasUnik.forEach(kelas => {
-            kelasSelect.innerHTML += `<option value="${kelas}">${kelas}</option>`;
-        });
+        isiDropdownKelas(getEl("editFilterKelas"), dataSiswaEdit, "Pilih Kelas");
     } catch (err) {
         console.error(err);
         alert("Gagal memuat data kelas");
@@ -960,13 +956,12 @@ async function loadKelasEditIdentitas() {
 }
 
 function loadNamaEditIdentitas() {
-    const kelas = document.getElementById("editFilterKelas")?.value || "";
+    const kelas = getEl("editFilterKelas")?.value || "";
     const jenjang = getJenjangValue("editFilterJenjang");
-    const namaSelect = document.getElementById("editFilterNama");
-
+    const namaSelect = getEl("editFilterNama");
     if (!namaSelect) return;
-    namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
 
+    namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
     if (!Array.isArray(dataSiswaEdit)) return;
 
     const filtered = dataSiswaEdit.filter(siswa => {
@@ -976,18 +971,22 @@ function loadNamaEditIdentitas() {
     });
 
     filtered
-        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || "")))
+        .sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || ""), "id"))
         .forEach(siswa => {
-            namaSelect.innerHTML += `<option value="${siswa.nama}">${siswa.nama}</option>`;
+            const opt = document.createElement("option");
+            opt.value = siswa.nama;
+            opt.textContent = siswa.nama;
+            namaSelect.appendChild(opt);
         });
 }
+
 function loadEditIdentitas() {
-    const nama = document.getElementById("editFilterNama").value;
-    const kelas = document.getElementById("editFilterKelas").value;
+    const nama = getEl("editFilterNama")?.value || "";
+    const kelas = getEl("editFilterKelas")?.value || "";
 
     const siswa = dataSiswaEdit.find(s =>
-        String(s.nama).trim().toLowerCase() === String(nama).trim().toLowerCase() &&
-        String(s.kelas).trim().toLowerCase() === String(kelas).trim().toLowerCase()
+        String(s.nama || "").trim().toLowerCase() === String(nama).trim().toLowerCase() &&
+        (!kelas || String(s.kelas || "").trim().toLowerCase() === String(kelas).trim().toLowerCase())
     );
 
     if (!siswa) {
@@ -1023,13 +1022,12 @@ function fillEditForm(siswa) {
     };
 
     Object.keys(map).forEach(key => {
-        const el = document.getElementById(map[key]);
+        const el = getEl(map[key]);
         if (el) el.value = siswa[key] || "";
     });
 
-    if (siswa.foto) {
-        const img = document.getElementById("previewFotoEdit");
-        if (img) img.src = siswa.foto;
+    if (siswa.foto && getEl("previewFotoEdit")) {
+        getEl("previewFotoEdit").src = siswa.foto;
     }
 }
 
@@ -1066,7 +1064,7 @@ async function compressImage(file) {
 
 async function loadDataSiswaPage() {
     try {
-        const res = await fetch(TABUNGAN_API + "?action=getDataSiswa");
+        const res = await fetch(`${TABUNGAN_API}?action=getDataSiswa`);
         const result = await res.json();
 
         if (!result.status) {
@@ -1076,18 +1074,7 @@ async function loadDataSiswaPage() {
 
         dataSiswaGlobal = result.data || [];
         renderDataSiswa(dataSiswaGlobal);
-
-        const filter = document.getElementById("filterKelasData");
-        if (filter) {
-            filter.innerHTML = `<option value="">📚 Semua Kelas</option>`;
-            const daftarKelas = [
-                ...new Set(dataSiswaGlobal.map(s => (s.kelas || "").trim()).filter(k => k !== ""))
-            ].sort();
-
-            daftarKelas.forEach(kelas => {
-                filter.innerHTML += `<option value="${kelas}">${kelas}</option>`;
-            });
-        }
+        isiDropdownKelas(getEl("filterKelasData"), dataSiswaGlobal, "📚 Semua Kelas");
     } catch (err) {
         console.error(err);
         alert("Error : " + err);
@@ -1095,10 +1082,11 @@ async function loadDataSiswaPage() {
 }
 
 function renderDataSiswa(data) {
-    const tbody = document.getElementById("tbodySiswa");
+    const tbody = getEl("tbodySiswa");
+    if (!tbody) return;
     tbody.innerHTML = "";
 
-    data.forEach((s, i) => {
+    (data || []).forEach((s, i) => {
         tbody.innerHTML += `
             <tr
                 style="cursor:pointer"
@@ -1141,7 +1129,7 @@ function renderDataSiswa(data) {
 }
 
 function filterSiswa() {
-    const kelas = document.getElementById("filterKelasData")?.value || "";
+    const kelas = getEl("filterKelasData")?.value || "";
     const jenjang = getJenjangValue("filterJenjangData");
 
     let hasil = [...dataSiswaGlobal];
@@ -1158,35 +1146,84 @@ function filterSiswa() {
 }
 
 function tutupModalSiswa() {
-    const modal = document.getElementById("modalSiswa");
+    const modal = getEl("modalSiswa");
     if (!modal) return;
     modal.style.display = "none";
     modal.classList.add("hidden");
 }
 
 function inputSiswa() {
-    nav("identitasPage");
+    bukaHalamanIdentitas("identitasPage");
     tutupModalSiswa();
 }
 
 function editSiswa() {
-    nav("editIdentitasPage");
-    loadDataEdit(selectedNama, selectedKelas);
+    bukaHalamanIdentitas("editIdentitasPage");
+    if (typeof loadDataEdit === "function" && typeof selectedNama !== "undefined" && typeof selectedKelas !== "undefined") {
+        loadDataEdit(selectedNama, selectedKelas);
+    }
     tutupModalSiswa();
 }
 
 function printSiswa() {
-    exportIdentitas(selectedNama, selectedKelas);
+    if (typeof exportIdentitas === "function" && typeof selectedNama !== "undefined" && typeof selectedKelas !== "undefined") {
+        exportIdentitas(selectedNama, selectedKelas);
+    }
     tutupModalSiswa();
 }
 
-/* ===================== INISIALISASI EVENT BERSATU ===================== */
+/* ===================== AUTO-SYNC HALAMAN & EVENT ===================== */
+
+async function syncHalamanIdentitas(pageId) {
+    const target = String(pageId || "").trim();
+    if (target === "dataSiswaPage") {
+        await loadDataSiswaPage();
+    } else if (target === "exportIdentitasPage") {
+        await loadDataIdentitas();
+    } else if (target === "editIdentitasPage") {
+        await loadKelasEditIdentitas();
+        const namaSelect = getEl("editFilterNama");
+        if (namaSelect) namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
+    }
+}
+
+function bukaHalamanIdentitas(pageId) {
+    if (typeof show === "function") {
+        show(pageId);
+    } else if (typeof nav === "function") {
+        nav(pageId);
+    } else {
+        document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+        const targetEl = getEl(pageId);
+        if (targetEl) targetEl.classList.remove("hidden");
+    }
+    syncHalamanIdentitas(pageId);
+}
+
+function bungkusFungsiNavigasi() {
+    ["show", "nav"].forEach((fnName) => {
+        const fn = window[fnName];
+        if (typeof fn === "function" && !fn._identitasWrapped) {
+            const wrapped = function(pageId, ...rest) {
+                const output = fn.apply(this, [pageId, ...rest]);
+                syncHalamanIdentitas(pageId);
+                return output;
+            };
+            wrapped._identitasWrapped = true;
+            window[fnName] = wrapped;
+        }
+    });
+}
+
+bungkusFungsiNavigasi();
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const elFilterKelasIdentitas = document.getElementById("filterKelasIdentitas");
-    const elFilterJenjangIdentitas = document.getElementById("filterJenjangIdentitas");
-    const elEditFilterKelas = document.getElementById("editFilterKelas");
-    const elEditFilterJenjang = document.getElementById("editFilterJenjang");
+    bungkusFungsiNavigasi();
+
+    const elFilterKelasIdentitas = getEl("filterKelasIdentitas");
+    const elFilterJenjangIdentitas = getEl("filterJenjangIdentitas");
+    const elEditFilterKelas = getEl("editFilterKelas");
+    const elEditFilterJenjang = getEl("editFilterJenjang");
 
     if (elFilterKelasIdentitas) {
         await loadDataIdentitas();
@@ -1206,41 +1243,3 @@ document.addEventListener("DOMContentLoaded", async () => {
         elEditFilterJenjang.addEventListener("change", loadNamaEditIdentitas);
     }
 });
-/* ===================== AUTO-SYNC DROPDOWN IDENTITAS & DATA SISWA ===================== */
-
-async function syncMenuIdentitas(pageId) {
-    const target = String(pageId || "").trim();
-
-    if (target === "dataSiswaPage") {
-        await loadDataSiswaPage();
-    } else if (target === "exportIdentitasPage") {
-        await loadDataIdentitas();
-    } else if (target === "editIdentitasPage") {
-        await loadKelasEditIdentitas();
-        const namaSelect = document.getElementById("editFilterNama");
-        if (namaSelect) namaSelect.innerHTML = `<option value="">Pilih Nama</option>`;
-    }
-}
-
-// Bungkus fungsi show() dan nav() jika sudah ada agar otomatis memuat data saat halaman dibuka
-(function wrapNavigationFunctions() {
-    if (typeof window.show === "function" && !window.show._wrappedIdentitas) {
-        const origShow = window.show;
-        window.show = function(pageId, ...args) {
-            const res = origShow.apply(this, [pageId, ...args]);
-            syncMenuIdentitas(pageId);
-            return res;
-        };
-        window.show._wrappedIdentitas = true;
-    }
-
-    if (typeof window.nav === "function" && !window.nav._wrappedIdentitas) {
-        const origNav = window.nav;
-        window.nav = function(pageId, ...args) {
-            const res = origNav.apply(this, [pageId, ...args]);
-            syncMenuIdentitas(pageId);
-            return res;
-        };
-        window.nav._wrappedIdentitas = true;
-    }
-})();
