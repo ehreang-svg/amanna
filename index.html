@@ -755,6 +755,18 @@
         </div>
     </div>
 
+    <!-- ================= MODAL PROSES SIMPAN / LOGIN ================= -->
+    <div id="operation-loading-modal" class="hidden fixed inset-0 z-[70] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="status" aria-live="polite" aria-busy="true">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-7 shadow-2xl border border-emerald-100 text-center fade-in">
+            <div class="mx-auto mb-4 w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center">
+                <i data-lucide="loader-circle" class="w-9 h-9 text-amanna-800 animate-spin"></i>
+            </div>
+            <h3 id="operation-loading-title" class="font-extrabold text-lg text-amanna-950">Sedang memproses...</h3>
+            <p id="operation-loading-detail" class="text-xs text-slate-500 mt-2">Mohon tunggu sebentar.</p>
+            <div class="mt-5 h-1.5 rounded-full bg-stone-100 overflow-hidden"><div class="h-full w-2/3 rounded-full bg-gradient-to-r from-amanna-700 to-gold-500 animate-pulse"></div></div>
+        </div>
+    </div>
+
     <!-- ================= TOAST CONTAINER ================= -->
     <div id="toast-container" class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1140,6 +1152,7 @@
         async function pushAllToAppsScript() {
             const url = (document.getElementById('gs-webapp-url')?.value || appState.gsUrl || '').trim();
             if (!url) { showToast('URL Google Apps Script belum diisi.', 'info'); return; }
+            showOperationLoading('Menyimpan seluruh data...', 'Mengirim data semua tabel ke Google Sheets.');
             await postToAppsScript({ action: 'batch_upsert', sheet: 'informasi', rows: appState.informasi });
             await postToAppsScript({ action: 'batch_upsert', sheet: 'profil_lembaga', rows: appState.profil_lembaga });
             await postToAppsScript({ action: 'batch_upsert', sheet: 'akun', rows: appState.akun });
@@ -1150,6 +1163,7 @@
             await postToAppsScript({ action: 'batch_upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'IJAZAH TK', rows: appState.ijazah_tk.map(r => toSheetIjazahRow(r, 'tk')) });
             await postToAppsScript({ action: 'batch_upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'IJAZAH MADRASAH', rows: appState.ijazah_madrasah.map(r => toSheetIjazahRow(r, 'madrasah')) });
             showToast('Seluruh data dikirim ke Google Sheets (POST).', 'success');
+            hideOperationLoading();
         }
 
         function hasUnitMenuAccess(lembagaUnit) {
@@ -2410,6 +2424,20 @@
             setTimeout(() => { modal.classList.add('hidden'); setPrintLoadingPercent(0); }, 280);
         }
 
+        function showOperationLoading(title, detail) {
+            const modal = document.getElementById('operation-loading-modal');
+            document.getElementById('operation-loading-title').textContent = title || 'Sedang memproses...';
+            document.getElementById('operation-loading-detail').textContent = detail || 'Mohon tunggu sebentar.';
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function hideOperationLoading() {
+            const modal = document.getElementById('operation-loading-modal');
+            if (modal) modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
         async function handleEmailLogin(e) {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim().toLowerCase();
@@ -2417,6 +2445,7 @@
             const errorEl = document.getElementById('login-error');
             errorEl.classList.add('hidden');
             if (!appState.gsUrl) { errorEl.textContent = 'Server login belum dikonfigurasi.'; errorEl.classList.remove('hidden'); return; }
+            showOperationLoading('Memverifikasi akun...', 'Menghubungkan ke server Yayasan Amanna.');
             const submitBtn = e.submitter || document.querySelector('#login-form button[type="submit"]');
             if (submitBtn) submitBtn.disabled = true;
             try {
@@ -2437,7 +2466,7 @@
             } catch (err) {
                 errorEl.textContent = err.message || 'Login gagal. Periksa koneksi Apps Script.';
                 errorEl.classList.remove('hidden');
-            } finally { if (submitBtn) submitBtn.disabled = false; }
+            } finally { if (submitBtn) submitBtn.disabled = false; hideOperationLoading(); }
         }
         function logoutToVisitor() {
             appState.currentUser = { ...VISITOR_USER }; sessionStorage.removeItem(STORAGE_KEYS.session_user);
@@ -2544,6 +2573,7 @@
         }
         async function handleSaveInfo(e) {
             e.preventDefault();
+            showOperationLoading('Menyimpan informasi...', 'Data sedang dikirim ke Google Sheets.');
             const idInput = document.getElementById('f-id-info').value.trim();
             const id_info = idInput || `INF-${String(appState.informasi.length + 1).padStart(2, '0')}`;
             const record = { id_info, judul: document.getElementById('f-judul').value.trim(), target_halaman: document.getElementById('f-target-halaman').value, kategori: document.getElementById('f-kategori').value.trim() || 'Umum', ringkasan: document.getElementById('f-ringkasan').value.trim(), isi: document.getElementById('f-isi').value.trim(), tanggal: document.getElementById('f-tanggal').value, penulis: document.getElementById('f-penulis').value.trim() || appState.currentUser.nama, pinned: document.getElementById('f-pinned').value, status: document.getElementById('f-status').value };
@@ -2552,6 +2582,7 @@
             persistLocal(); renderAll(); resetInfoForm();
             await postToAppsScript({ action: 'upsert', sheet: 'informasi', key: id_info, data: record });
             showToast(`Informasi ${id_info} disimpan.`, 'success');
+            hideOperationLoading();
         }
         async function deleteInfo(id) { appState.informasi = appState.informasi.filter(i => i.id_info !== id); persistLocal(); renderAll(); await postToAppsScript({ action: 'delete', sheet: 'informasi', key: id }); showToast(`Informasi ${id} dihapus.`, 'info'); }
         function renderAdminProfilCards() {
@@ -2559,11 +2590,12 @@
             container.innerHTML = appState.profil_lembaga.map(p => `<form onsubmit="handleSaveProfil(event, '${p.unit}')" class="bg-white p-5 sm:p-6 rounded-2xl border border-stone-200/90 shadow-xs space-y-3"><div class="flex items-center justify-between border-b border-stone-100 pb-3"><h3 class="font-extrabold text-amanna-950 uppercase text-sm">Unit: ${escapeHtml(p.unit)}</h3><span class="text-[11px] font-mono text-slate-400">profil_lembaga</span></div><div><label class="block text-xs font-bold text-slate-600 mb-1">Nama Lembaga</label><input type="text" name="nama_lembaga" value="${escapeAttr(p.nama_lembaga)}" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></div><div><label class="block text-xs font-bold text-slate-600 mb-1">Pimpinan</label><input type="text" name="pimpinan" value="${escapeAttr(p.pimpinan)}" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></div><div><label class="block text-xs font-bold text-slate-600 mb-1">Jam Operasional</label><input type="text" name="jam_operasional" value="${escapeAttr(p.jam_operasional)}" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></div><div><label class="block text-xs font-bold text-slate-600 mb-1">Highlight</label><textarea name="highlight" rows="2" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm">${escapeHtml(p.highlight)}</textarea></div><div><label class="block text-xs font-bold text-slate-600 mb-1">Agenda Terdekat</label><input type="text" name="agenda_terdekat" value="${escapeAttr(p.agenda_terdekat)}" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></div><button type="submit" class="w-full py-2.5 rounded-xl bg-amanna-800 hover:bg-amanna-900 text-white font-bold text-sm">Simpan Profil ${escapeHtml(p.unit.toUpperCase())}</button></form>`).join('');
         }
         async function handleSaveProfil(e, unit) {
-            e.preventDefault(); const fd = new FormData(e.target);
+            e.preventDefault();
+            showOperationLoading('Menyimpan profil...', `Memperbarui profil ${unit.toUpperCase()}.`); const fd = new FormData(e.target);
             const record = { unit, nama_lembaga: fd.get('nama_lembaga').trim(), pimpinan: fd.get('pimpinan').trim(), jam_operasional: fd.get('jam_operasional').trim(), highlight: fd.get('highlight').trim(), agenda_terdekat: fd.get('agenda_terdekat').trim() };
             const idx = appState.profil_lembaga.findIndex(p => p.unit === unit);
             if (idx >= 0) appState.profil_lembaga[idx] = record; else appState.profil_lembaga.push(record);
-            persistLocal(); renderAll(); await postToAppsScript({ action: 'upsert', sheet: 'profil_lembaga', key: unit, data: record }); showToast(`Profil ${unit.toUpperCase()} diperbarui.`, 'success');
+            persistLocal(); renderAll(); await postToAppsScript({ action: 'upsert', sheet: 'profil_lembaga', key: unit, data: record }); showToast(`Profil ${unit.toUpperCase()} diperbarui.`, 'success'); hideOperationLoading();
         }
         function renderAdminAkunTable() {
             document.getElementById('admin-akun-total').textContent = appState.akun.length;
@@ -2579,11 +2611,12 @@
         function resetAccountForm() { document.getElementById('akun-form-heading').textContent = 'Tambah / Edit Akun'; ['a-id-akun', 'a-nama', 'a-email', 'a-pin'].forEach(id => document.getElementById(id).value = ''); }
         async function handleSaveAccount(e) {
             e.preventDefault();
+            showOperationLoading('Menyimpan akun...', 'Menyimpan data akun pengguna.');
             const id_akun = document.getElementById('a-id-akun').value.trim() || `USR-${String(appState.akun.length + 1).padStart(2, '0')}`;
             const record = { id_akun, nama: document.getElementById('a-nama').value.trim(), email: document.getElementById('a-email').value.trim(), password_atau_pin: document.getElementById('a-pin').value.trim(), role: document.getElementById('a-role').value, unit: document.getElementById('a-unit').value, status: document.getElementById('a-status').value };
             const idx = appState.akun.findIndex(x => x.id_akun === id_akun);
             if (idx >= 0) appState.akun[idx] = record; else appState.akun.push(record);
-            persistLocal(); renderAdminAkunTable(); resetAccountForm(); await postToAppsScript({ action: 'upsert', sheet: 'akun', key: id_akun, data: record }); showToast(`Akun ${record.email} disimpan.`, 'success');
+            persistLocal(); renderAdminAkunTable(); resetAccountForm(); await postToAppsScript({ action: 'upsert', sheet: 'akun', key: id_akun, data: record }); showToast(`Akun ${record.email} disimpan.`, 'success'); hideOperationLoading();
         }
         async function deleteAccount(id) { appState.akun = appState.akun.filter(x => x.id_akun !== id); persistLocal(); renderAdminAkunTable(); await postToAppsScript({ action: 'delete', sheet: 'akun', key: id }); showToast(`Akun ${id} dihapus.`, 'info'); }
         function importAccountsCsv() {
