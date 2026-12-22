@@ -715,7 +715,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-center sm:text-left">
             <div class="flex items-center gap-2">
                 <img src="https://iili.io/CjfFehN.png" alt="Logo Yayasan Amanna" class="w-8 h-8 object-contain bg-white rounded-lg p-1 shrink-0" loading="lazy">
-                <span>&copy; 2026 <strong>Yayasan Amanna</strong> — Pusat Informasi, TK &amp; Madrasah.</span>
+                <span>&copy; 2026 <strong>Yayasan Amanna</strong> — By Hanip Anpal, S.Pd.</span>
             </div>
             <div class="flex items-center gap-4 font-semibold">
                 <button onclick="navigateTo('pusat')" class="hover:text-gold-300 py-1">Pusat Informasi</button>
@@ -1100,7 +1100,7 @@ async function initApp() {
     // Tunggu sampai koneksi awal ke Apps Script selesai
     if (appState.gsUrl) {
         const statusEl = document.getElementById('splash-status-text');
-        if (statusEl) statusEl.textContent = 'Memuat data terbaru dari Google Sheets...';
+        if (statusEl) statusEl.textContent = 'Memuat database Yayasan Amanna...';
         try {
             await fetchFromAppsScript(false);
             if (statusEl) statusEl.textContent = 'Terhubung! Menyiapkan halaman...';
@@ -2870,8 +2870,8 @@ async function initApp() {
             }
             showPrintLoading(
                 openMode === 'pdf' ? `Menyiapkan PDF Ijazah ${cfg.lembaga_label}...` : `Menyiapkan Dokumen Ijazah ${cfg.lembaga_label}...`,
-                `Memproses ${r.nama_siswa} (${r.nomor_ijazah}) via Google Apps Script.`,
-                'Menghubungi Google Apps Script & template ijazah...'
+                `Memproses ${r.nama_siswa} (${r.nomor_ijazah}) dari database...`,
+                'Menghubungi database Yayasan Amanna...'
             );
             try {
                 const res = await fetch(url, {
