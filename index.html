@@ -1902,9 +1902,8 @@ async function initApp() {
                                 <h3 class="text-lg sm:text-xl font-extrabold text-amanna-950">${editData ? `Edit Raport Kognitif: ${escapeHtml(editData.Nama)}` : 'Input Raport Kognitif (Hasil Evaluasi Belajar)'}</h3>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <a href="${escapeAttr(TARGET_SPREADSHEET_URL)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="sheet" class="w-4 h-4"></i> Buka Sheet</a>
-                                ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escapeJs(selectedKog.id_kognitif)}', 'doc')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-amanna-950 text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> Cetak Docs</button>` : ''}
-                            </div>
+                                <a href="${escapeAttr(TARGET_SPREADSHEET_URL)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="sheet" class="w-4 h-4"></i> Buka Sheet</a>           
+</div>
                         </div>
 
                         <form onsubmit="handleSaveRaportKognitif(event)" class="space-y-5">
@@ -1991,6 +1990,8 @@ async function initApp() {
                                 <select onchange="handleSelectSemesterKognitif(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-xs font-bold"><option value="SEMUA">Semua Semester</option>${Array.from(semSet).map(s => `<option value="${escapeAttr(s)}" ${activeSemester === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}</select>
                                 <select onchange="handleSelectTahunKognitif(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-xs font-bold"><option value="SEMUA">Semua TA</option>${Array.from(thSet).map(t => `<option value="${escapeAttr(t)}" ${activeTahun === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
                                 <button type="button" onclick="cetakSatuKelasRaportKognitifDocs('doc')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-amanna-950 text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="files" class="w-3.5 h-3.5"></i> Cetak 1 Kelas</button>
+
+${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escapeJs(selectedKog.id_kognitif)}', 'doc')" class="px-3.5 py-2 rounded-xl bg-gold-500 hover:bg-gold-600 text-amanna-950 text-xs font-extrabold inline-flex items-center gap-1.5"><i data-lucide="printer" class="w-4 h-4"></i> Cetak Docs</button>` : ''}
                             </div>
                         </div>
 
@@ -2352,7 +2353,7 @@ async function initApp() {
                     <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-8 shadow-xs space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-100">
                             <div>
-                                <span class="text-[11px] font-extrabold uppercase text-amanna-700">Lembaga TK • Cetak Google Apps Script</span>
+                                <span class="text-[11px] font-extrabold uppercase text-amanna-700">Lembaga TK</span>
                                 <h3 class="text-lg sm:text-xl font-extrabold text-amanna-950">CETAK RAPORT DESKRIPTIF — RAUDHATUL ATHFAL AMANNA</h3>
                                 <p class="text-xs text-slate-500 mt-0.5">Template: <a href="${escapeAttr(cfg.raport_kognitif_template_url)}" target="_blank" rel="noopener noreferrer" class="underline text-amanna-800 font-semibold">Google Docs Template</a></p>
                             </div>
