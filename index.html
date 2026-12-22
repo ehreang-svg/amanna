@@ -80,9 +80,54 @@
                 font-size: 16px !important;
             }
         }
+/* Splash Screen / Initial AppScript Loader */
+#app-splash-loader {
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#app-splash-loader.splash-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+@keyframes splashBar {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(0%); }
+    100% { transform: translateX(100%); }
+}
+.animate-splash-bar {
+    animation: splashBar 1.6s ease-in-out infinite;
+}
     </style>
 </head>
 <body class="antialiased flex flex-col min-h-screen">
+<!-- ================= SPLASH LOADING KONEKSI APPS SCRIPT ================= -->
+<div id="app-splash-loader" class="fixed inset-0 z-[100] islamic-pattern flex flex-col items-center justify-center p-6 text-white">
+    <div class="bg-amanna-950/85 backdrop-blur-md border border-gold-500/40 rounded-3xl p-8 sm:p-10 max-w-sm w-full text-center shadow-2xl space-y-5">
+        <!-- Logo Yayasan dengan Ring Berputar -->
+        <div class="relative mx-auto w-24 h-24 flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-4 border-gold-400/20 border-t-gold-400 animate-spin"></div>
+            <div class="w-16 h-16 rounded-2xl bg-white p-2 shadow-lg flex items-center justify-center">
+                <img src="https://iili.io/CjfFehN.png" alt="Logo Yayasan Amanna" class="w-full h-full object-contain">
+            </div>
+        </div>
+
+        <div class="space-y-1.5">
+            <h2 class="font-extrabold text-xl tracking-tight text-white">YAYASAN AMANNA</h2>
+            <p id="splash-status-text" class="text-xs sm:text-sm text-emerald-100/90 font-medium">
+                Menghubungkan ke server YAYASAN AMANNA....
+            </p>
+        </div>
+
+        <!-- Progress Bar Indeterminate -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden border border-white/10">
+            <div class="h-full w-1/2 rounded-full bg-gradient-to-r from-emerald-400 via-gold-400 to-emerald-400 animate-splash-bar"></div>
+        </div>
+
+        <p class="text-[11px] text-gold-300/80 font-semibold tracking-wider uppercase">
+            Mohon tunggu sebentar
+        </p>
+    </div>
+</div>
 
     <!-- ================= NAVBAR UTAMA ================= -->
     <header class="sticky top-0 z-40 bg-[#faf7f2]/95 backdrop-blur-md border-b border-amanna-900/10 shadow-sm">
@@ -1020,29 +1065,53 @@
             gsUrl: ''
         };
 
-        function initApp() {
-            appState.akun = []; // Akun hanya dimuat dari Google Apps Script
-            appState.informasi = localStorage.getItem(STORAGE_KEYS.informasi) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.informasi)) : [...DEFAULT_INFORMASI];
-            appState.profil_lembaga = localStorage.getItem(STORAGE_KEYS.profil_lembaga) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.profil_lembaga)) : [...DEFAULT_PROFIL_LEMBAGA];
-            appState.siswa_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.siswa_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.siswa_tk)) : [], 'id_siswa', TEMPLATE_DOCS_CONFIG.tk.id_prefix);
-            appState.siswa_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.siswa_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.siswa_madrasah)) : [], 'id_siswa', TEMPLATE_DOCS_CONFIG.madrasah.id_prefix);
-            appState.raport_deskriptif_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk)) : [...DEFAULT_RAPORT_DESKRIPTIF_TK], 'id_raport', 'DESK');
-            appState.raport_kognitif = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_kognitif) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_kognitif)) : [...DEFAULT_RAPORT_KOGNITIF], 'id_kognitif', 'KOG');
-            appState.ijazah_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_tk)) : [...DEFAULT_IJAZAH_TK], 'id_ijazah', 'IJZ-TK');
-            appState.ijazah_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah)) : [...DEFAULT_IJAZAH_MADRASAH], 'id_ijazah', 'IJZ-MD');
-            appState.gsUrl = 'https://script.google.com/macros/s/AKfycbzPJgaInNSjSnF2GshQgXwHfHGSjOakE6VqMYS9nmX1PgA3usjNg4UK-pKrzfjG1B_t/exec';
-            localStorage.setItem(STORAGE_KEYS.gs_url, appState.gsUrl);
-            sessionStorage.removeItem(STORAGE_KEYS.session_user);
-            appState.currentUser = { ...VISITOR_USER };
+function hideSplashLoader() {
+    const loader = document.getElementById('app-splash-loader');
+    if (loader && !loader.classList.contains('splash-hidden')) {
+        loader.classList.add('splash-hidden');
+        document.body.classList.remove('overflow-hidden');
+        setTimeout(() => loader.remove(), 500);
+    }
+}
 
-            document.getElementById('gs-webapp-url').value = appState.gsUrl;
-            document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
-            updateGsStatusLabel();
-            if (appState.gsUrl) fetchFromAppsScript(false);
-            applyRolePermissions();
-            renderAll();
-            lucide.createIcons();
+async function initApp() {
+    document.body.classList.add('overflow-hidden');
+    appState.akun = [];
+    appState.informasi = localStorage.getItem(STORAGE_KEYS.informasi) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.informasi)) : [...DEFAULT_INFORMASI];
+    appState.profil_lembaga = localStorage.getItem(STORAGE_KEYS.profil_lembaga) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.profil_lembaga)) : [...DEFAULT_PROFIL_LEMBAGA];
+    appState.siswa_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.siswa_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.siswa_tk)) : [], 'id_siswa', TEMPLATE_DOCS_CONFIG.tk.id_prefix);
+    appState.siswa_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.siswa_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.siswa_madrasah)) : [], 'id_siswa', TEMPLATE_DOCS_CONFIG.madrasah.id_prefix);
+    appState.raport_deskriptif_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk)) : [...DEFAULT_RAPORT_DESKRIPTIF_TK], 'id_raport', 'DESK');
+    appState.raport_kognitif = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_kognitif) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_kognitif)) : [...DEFAULT_RAPORT_KOGNITIF], 'id_kognitif', 'KOG');
+    appState.ijazah_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_tk)) : [...DEFAULT_IJAZAH_TK], 'id_ijazah', 'IJZ-TK');
+    appState.ijazah_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah)) : [...DEFAULT_IJAZAH_MADRASAH], 'id_ijazah', 'IJZ-MD');
+    appState.gsUrl = 'https://script.google.com/macros/s/AKfycbzPJgaInNSjSnF2GshQgXwHfHGSjOakE6VqMYS9nmX1PgA3usjNg4UK-pKrzfjG1B_t/exec';
+    localStorage.setItem(STORAGE_KEYS.gs_url, appState.gsUrl);
+    sessionStorage.removeItem(STORAGE_KEYS.session_user);
+    appState.currentUser = { ...VISITOR_USER };
+
+    document.getElementById('gs-webapp-url').value = appState.gsUrl;
+    document.getElementById('f-tanggal').value = new Date().toISOString().split('T')[0];
+    updateGsStatusLabel();
+    applyRolePermissions();
+    renderAll();
+    lucide.createIcons();
+
+    // Tunggu sampai koneksi awal ke Apps Script selesai
+    if (appState.gsUrl) {
+        const statusEl = document.getElementById('splash-status-text');
+        if (statusEl) statusEl.textContent = 'Memuat data terbaru dari Google Sheets...';
+        try {
+            await fetchFromAppsScript(false);
+            if (statusEl) statusEl.textContent = 'Terhubung! Menyiapkan halaman...';
+        } catch (_) {
+            if (statusEl) statusEl.textContent = 'Menggunakan data tersimpan...';
         }
+    }
+
+    // Beri jeda singkat agar transisi terasa halus
+    setTimeout(hideSplashLoader, 350);
+}
 
         function persistLocal() {
             localStorage.setItem(STORAGE_KEYS.akun, JSON.stringify(appState.akun));
