@@ -1800,6 +1800,13 @@ async function initApp() {
             await postToAppsScript({ action: 'delete', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'RAPOT KOGNITIF', keyColumn: 'Nama', key: target?.Nama || idKog });
             showToast(`Data raport kognitif ${target?.Nama || idKog} dihapus.`, 'info');
         }
+        function handleSelectCetakKognitif(idKog) {
+            const chosen = (appState.raport_kognitif || []).find(r => String(r.id_kognitif) === String(idKog));
+            if (!chosen) { showToast('Data raport kognitif yang dipilih tidak ditemukan.', 'error'); return; }
+            appState.selectedCetakKognitifId = chosen.id_kognitif;
+            appState.kognitifDocError = '';
+            renderUnitSubMenu('tk');
+        }
         function handleSelectKelasKognitif(v) { appState.selectedKelasKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
         function handleSelectSemesterKognitif(v) { appState.selectedSemesterKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
         function handleSelectTahunKognitif(v) { appState.selectedTahunKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
@@ -1822,7 +1829,7 @@ async function initApp() {
             if (!url) { appState.kognitifDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
             showPrintLoading(openMode === 'pdf' ? 'Menyiapkan PDF Raport Kognitif...' : 'Menyiapkan Dokumen Raport Kognitif...', `Memproses ${r.Nama}.`, 'Menghubungi Database Yayasan Amanna...');
             try {
-                const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generate_doc_raport_kognitif', lembaga: 'tk', templateId: KOGNITIF_TEMPLATE_ID, sheet: 'RAPOT KOGNITIF', spreadsheetId: TARGET_SPREADSHEET_ID, keepDocCopy: true, data: toSheetKognitifRow(r), placeholders: buildKognitifTemplatePlaceholders(r) }) });
+                const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generate_doc_raport_kognitif', lembaga: 'tk', templateId: KOGNITIF_TEMPLATE_ID, sheet: 'RAPOT KOGNITIF', spreadsheetId: TARGET_SPREADSHEET_ID, keepDocCopy: true, id_kognitif: r.id_kognitif || '', nama: r.Nama || '', kelas: r.Kelas || '', semester: r.Semester || '', tahun_ajaran: r['Tahun Ajaran'] || '', data: toSheetKognitifRow(r), placeholders: buildKognitifTemplatePlaceholders(r) }) });
                 const json = JSON.parse(await res.text());
                 updatePrintLoadingDetail('Memproses hasil dokumen...', 88);
                 const targetUrl = openMode === 'pdf' ? (json?.pdfUrl || json?.docUrl || '') : (json?.docUrl || json?.pdfUrl || '');
@@ -1976,6 +1983,10 @@ async function initApp() {
                                 <p class="text-xs text-slate-500">Cetak satuan &amp; 1 kelas diproses langsung melalui Google Apps Script.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
+                                <select aria-label="Pilih siswa untuk cetak raport kognitif" onchange="handleSelectCetakKognitif(this.value)" class="max-w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold">
+                                    <option value="">Pilih siswa untuk dicetak</option>
+                                    ${poolKog.map(item => `<option value="${escapeAttr(item.id_kognitif)}" ${item.id_kognitif === selectedKog?.id_kognitif ? 'selected' : ''}>${escapeHtml(item.Nama)} — ${escapeHtml(item.Kelas || '-')} • ${escapeHtml(item.Semester || '-')}</option>`).join('')}
+                                </select>
                                 <select onchange="handleSelectKelasKognitif(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-xs font-bold"><option value="SEMUA">Semua Kelas</option>${Array.from(kelasSet).map(k => `<option value="${escapeAttr(k)}" ${activeKelas === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}</select>
                                 <select onchange="handleSelectSemesterKognitif(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-xs font-bold"><option value="SEMUA">Semua Semester</option>${Array.from(semSet).map(s => `<option value="${escapeAttr(s)}" ${activeSemester === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}</select>
                                 <select onchange="handleSelectTahunKognitif(this.value)" class="px-3 py-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-xs font-bold"><option value="SEMUA">Semua TA</option>${Array.from(thSet).map(t => `<option value="${escapeAttr(t)}" ${activeTahun === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
