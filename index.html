@@ -1820,7 +1820,7 @@ async function initApp() {
             if (!r) { showToast('Pilih data raport kognitif terlebih dahulu.', 'error'); return; }
             const url = (document.getElementById('gs-webapp-url')?.value || appState.gsUrl || '').trim();
             if (!url) { appState.kognitifDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
-            showPrintLoading(openMode === 'pdf' ? 'Menyiapkan PDF Raport Kognitif...' : 'Menyiapkan Dokumen Raport Kognitif...', `Memproses ${r.Nama} via Google Apps Script.`, 'Menghubungi Google Apps Script...');
+            showPrintLoading(openMode === 'pdf' ? 'Menyiapkan PDF Raport Kognitif...' : 'Menyiapkan Dokumen Raport Kognitif...', `Memproses ${r.Nama}.`, 'Menghubungi Database Yayasan Amanna...');
             try {
                 const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generate_doc_raport_kognitif', lembaga: 'tk', templateId: KOGNITIF_TEMPLATE_ID, sheet: 'RAPOT KOGNITIF', spreadsheetId: TARGET_SPREADSHEET_ID, keepDocCopy: true, data: toSheetKognitifRow(r), placeholders: buildKognitifTemplatePlaceholders(r) }) });
                 const json = JSON.parse(await res.text());
@@ -1829,8 +1829,8 @@ async function initApp() {
                 if (json && json.status === 'ok' && targetUrl) {
                     appState.generatedKognitifDocs[idKog] = { docUrl: json.docUrl || '', pdfUrl: json.pdfUrl || '', fileName: json.fileName || `RAPORT KOGNITIF - ${r.Nama}`, generatedAt: new Date().toLocaleTimeString('id-ID') };
                     renderUnitSubMenu('tk'); window.open(targetUrl, '_blank', 'noopener,noreferrer'); showToast(`Raport Kognitif berhasil dibuat: ${json.fileName || r.Nama}.`, 'success');
-                } else { appState.kognitifDocError = json?.message || 'Apps Script tidak mengembalikan docUrl/pdfUrl.'; renderUnitSubMenu('tk'); showToast(appState.kognitifDocError, 'error'); }
-            } catch (err) { appState.kognitifDocError = `Gagal terhubung ke Apps Script (${err.message}).`; renderUnitSubMenu('tk'); showToast(appState.kognitifDocError, 'error'); }
+                } else { appState.kognitifDocError = json?.message || 'Database tidak mengembalikan docUrl/pdfUrl.'; renderUnitSubMenu('tk'); showToast(appState.kognitifDocError, 'error'); }
+            } catch (err) { appState.kognitifDocError = `Gagal terhubung Database (${err.message}).`; renderUnitSubMenu('tk'); showToast(appState.kognitifDocError, 'error'); }
             finally { hidePrintLoading(); }
         }
         async function cetakSatuKelasRaportKognitifDocs(openMode = 'doc') {
@@ -2303,7 +2303,7 @@ async function initApp() {
             if (!r) { showToast('Pilih data raport terlebih dahulu.', 'error'); return; }
             const url = (document.getElementById('gs-webapp-url')?.value || appState.gsUrl || '').trim();
             if (!url) { appState.raportDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
-            showPrintLoading(openMode === 'pdf' ? 'Menyiapkan PDF Raport...' : 'Menyiapkan Dokumen Raport...', `Memproses ${r.nama} via Google Apps Script.`, 'Menghubungi Google Apps Script...');
+            showPrintLoading(openMode === 'pdf' ? 'Menyiapkan PDF Raport...' : 'Menyiapkan Dokumen Raport...', `Memproses ${r.nama}.`, 'Menghubungi Database Yayasan Amanna...');
             try {
                 const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generate_doc_raport', lembaga: 'tk', templateId: cfg.raport_kognitif_template_id, sheet: 'DESKRIPTIF', spreadsheetId: TARGET_SPREADSHEET_ID, id_raport: r.id_raport, keepDocCopy: true, data: toSheetDeskriptifRow(r), placeholders: buildRaportKognitifPlaceholders(r) }) });
                 const json = JSON.parse(await res.text());
@@ -2312,8 +2312,8 @@ async function initApp() {
                 if (json && json.status === 'ok' && targetUrl) {
                     appState.generatedRaportDocs[idRaport] = { docUrl: json.docUrl || '', pdfUrl: json.pdfUrl || '', fileName: json.fileName || `RAPORT KOGNITIF - ${r.nama}`, generatedAt: new Date().toLocaleTimeString('id-ID') };
                     renderUnitSubMenu('tk'); window.open(targetUrl, '_blank', 'noopener,noreferrer'); showToast(`Raport berhasil dibuat: ${json.fileName || r.nama}.`, 'success');
-                } else { appState.raportDocError = json?.message || 'Apps Script tidak mengembalikan docUrl/pdfUrl.'; renderUnitSubMenu('tk'); showToast(appState.raportDocError, 'error'); }
-            } catch (err) { appState.raportDocError = `Gagal terhubung ke Apps Script (${err.message}).`; renderUnitSubMenu('tk'); showToast(appState.raportDocError, 'error'); }
+                } else { appState.raportDocError = json?.message || 'Database tidak mengembalikan docUrl/pdfUrl.'; renderUnitSubMenu('tk'); showToast(appState.raportDocError, 'error'); }
+            } catch (err) { appState.raportDocError = `Gagal terhubung ke Database (${err.message}).`; renderUnitSubMenu('tk'); showToast(appState.raportDocError, 'error'); }
             finally { hidePrintLoading(); }
         }
 
@@ -2480,7 +2480,7 @@ async function initApp() {
             const modal = document.getElementById('print-loading-modal'); if (!modal) return;
             document.getElementById('print-loading-title').textContent = title || 'Menyiapkan Dokumen Cetak...';
             document.getElementById('print-loading-subtitle').textContent = subtitle || 'Mohon tunggu dan jangan tinggalkan layar ini hingga proses mencapai 100%.';
-            document.getElementById('print-loading-detail').textContent = detail || 'Menghubungkan ke Google Apps Script...';
+            document.getElementById('print-loading-detail').textContent = detail || 'Menghubungkan ke Database Yayasan Amanna...';
             printLoadingTargetPct = 82; setPrintLoadingPercent(6); modal.classList.remove('hidden'); lucide.createIcons();
             if (printLoadingInterval) clearInterval(printLoadingInterval);
             printLoadingInterval = setInterval(() => { if (printLoadingCurrentPct < printLoadingTargetPct) { const step = printLoadingCurrentPct < 45 ? 5 : (printLoadingCurrentPct < 70 ? 2 : 1); setPrintLoadingPercent(Math.min(printLoadingTargetPct, printLoadingCurrentPct + step)); } }, 220);
@@ -2533,7 +2533,7 @@ async function initApp() {
                 showToast(`Selamat datang, ${matched.nama} (${matched.role}).`, 'success');
                 if (matched.role === 'admin') navigateTo('pengaturan');
             } catch (err) {
-                errorEl.textContent = err.message || 'Login gagal. Periksa koneksi Apps Script.';
+                errorEl.textContent = err.message || 'Login gagal. Periksa koneksi internet.';
                 errorEl.classList.remove('hidden');
             } finally { if (submitBtn) submitBtn.disabled = false; hideOperationLoading(); }
         }
@@ -2642,7 +2642,7 @@ async function initApp() {
         }
         async function handleSaveInfo(e) {
             e.preventDefault();
-            showOperationLoading('Menyimpan informasi...', 'Data sedang dikirim ke Google Sheets.');
+            showOperationLoading('Menyimpan informasi...', 'Data sedang dikirim ke Database Yayasan Amanna.');
             const idInput = document.getElementById('f-id-info').value.trim();
             const id_info = idInput || `INF-${String(appState.informasi.length + 1).padStart(2, '0')}`;
             const record = { id_info, judul: document.getElementById('f-judul').value.trim(), target_halaman: document.getElementById('f-target-halaman').value, kategori: document.getElementById('f-kategori').value.trim() || 'Umum', ringkasan: document.getElementById('f-ringkasan').value.trim(), isi: document.getElementById('f-isi').value.trim(), tanggal: document.getElementById('f-tanggal').value, penulis: document.getElementById('f-penulis').value.trim() || appState.currentUser.nama, pinned: document.getElementById('f-pinned').value, status: document.getElementById('f-status').value };
@@ -2817,7 +2817,7 @@ async function initApp() {
                 key: record.id_ijazah,
                 data: toSheetIjazahRow(record, lembagaUnit)
             });
-            showToast(sync.ok ? `Ijazah ${record.nama_siswa} disimpan ke sheet "${cfg.sheet_ijazah}".` : `Ijazah ${record.nama_siswa} (${cfg.lembaga_label}) tersimpan lokal.`, 'success');
+            showToast(sync.ok ? `Ijazah ${record.nama_siswa} disimpan ke Database "${cfg.sheet_ijazah}".` : `Ijazah ${record.nama_siswa} (${cfg.lembaga_label}) tersimpan lokal.`, 'success');
         }
         function editIjazah(lembagaUnit, idIjazah) {
             appState.editingIjazahId[lembagaUnit] = idIjazah;
@@ -2905,12 +2905,12 @@ async function initApp() {
                     window.open(targetUrl, '_blank', 'noopener,noreferrer');
                     showToast(`Ijazah ${cfg.lembaga_label} berhasil dibuat: ${json.fileName || r.nama_siswa}.`, 'success');
                 } else {
-                    appState.ijazahDocError[lembagaUnit] = json?.message || 'Apps Script tidak mengembalikan docUrl/pdfUrl.';
+                    appState.ijazahDocError[lembagaUnit] = json?.message || 'Database tidak mengembalikan docUrl/pdfUrl.';
                     renderUnitSubMenu(lembagaUnit);
                     showToast(appState.ijazahDocError[lembagaUnit], 'error');
                 }
             } catch (err) {
-                appState.ijazahDocError[lembagaUnit] = `Gagal terhubung ke Apps Script (${err.message}).`;
+                appState.ijazahDocError[lembagaUnit] = `Gagal terhubung ke Databse (${err.message}).`;
                 renderUnitSubMenu(lembagaUnit);
                 showToast(appState.ijazahDocError[lembagaUnit], 'error');
             } finally {
