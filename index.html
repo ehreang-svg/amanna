@@ -1062,8 +1062,78 @@
             selectedKelasKognitif: 'SEMUA', selectedSemesterKognitif: 'SEMUA', selectedTahunKognitif: 'SEMUA',
             generatedClassDocs: { tk: {}, madrasah: {}, raport: {}, kognitif: {}, ijazah_tk: {}, ijazah_madrasah: {} },
             classDocError: { tk: '', madrasah: '', raport: '', kognitif: '', ijazah_tk: '', ijazah_madrasah: '' },
+            pagination: {
+                siswa_tk: { page: 1, limit: 10 },
+                siswa_madrasah: { page: 1, limit: 10 },
+                raport_kognitif: { page: 1, limit: 10 },
+                raport_deskriptif: { page: 1, limit: 10 },
+                ijazah_tk: { page: 1, limit: 10 },
+                ijazah_madrasah: { page: 1, limit: 10 }
+            },
             gsUrl: ''
         };
+
+        function getPaginationState(key) {
+            if (!appState.pagination) appState.pagination = {};
+            if (!appState.pagination[key]) appState.pagination[key] = { page: 1, limit: 10 };
+            return appState.pagination[key];
+        }
+        function paginateArray(items, key) {
+            const p = getPaginationState(key);
+            const total = items.length;
+            const limit = Number(p.limit) || 10;
+            const totalPages = Math.max(1, Math.ceil(total / limit));
+            if (p.page > totalPages) p.page = totalPages;
+            if (p.page < 1) p.page = 1;
+            const startIdx = (p.page - 1) * limit;
+            const endIdx = Math.min(startIdx + limit, total);
+            return {
+                pageItems: items.slice(startIdx, endIdx),
+                page: p.page,
+                limit,
+                total,
+                totalPages,
+                startIdx,
+                endIdx
+            };
+        }
+        function setTablePageLimit(key, lembagaUnit, newLimit) {
+            const p = getPaginationState(key);
+            p.limit = Number(newLimit) || 10;
+            p.page = 1;
+            renderUnitSubMenu(lembagaUnit);
+        }
+        function goToTablePage(key, lembagaUnit, newPage) {
+            const p = getPaginationState(key);
+            p.page = Number(newPage) || 1;
+            renderUnitSubMenu(lembagaUnit);
+        }
+        function renderPaginationControlsHtml(key, lembagaUnit, meta) {
+            if (meta.total === 0) return '';
+            const limits = [5, 10, 15, 20, 25];
+            return `
+                <div class="mt-4 pt-3.5 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div class="flex flex-wrap items-center gap-2 text-slate-600">
+                        <span>Tampilkan</span>
+                        <select aria-label="Jumlah data per halaman" onchange="setTablePageLimit('${key}', '${lembagaUnit}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-[#faf7f2] font-bold text-amanna-950 focus:outline-none focus:ring-2 focus:ring-amanna-600">
+                            ${limits.map(l => `<option value="${l}" ${meta.limit === l ? 'selected' : ''}>${l}</option>`).join('')}
+                        </select>
+                        <span>data • Menampilkan <strong>${meta.startIdx + 1}–${meta.endIdx}</strong> dari <strong>${meta.total}</strong> data</span>
+                    </div>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <button type="button" onclick="goToTablePage('${key}', '${lembagaUnit}', ${meta.page - 1})" ${meta.page <= 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed text-amanna-950 font-bold inline-flex items-center gap-1 transition">
+                            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i> Prev
+                        </button>
+                        <span class="px-2.5 py-1 rounded-lg bg-[#faf7f2] border border-stone-200 font-bold text-amanna-950 font-mono">
+                            ${meta.page} / ${meta.totalPages}
+                        </span>
+                        <button type="button" onclick="goToTablePage('${key}', '${lembagaUnit}', ${meta.page + 1})" ${meta.page >= meta.totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed text-amanna-950 font-bold inline-flex items-center gap-1 transition">
+                            Next <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
 
 function hideSplashLoader() {
     const loader = document.getElementById('app-splash-loader');
@@ -1807,9 +1877,9 @@ async function initApp() {
             appState.kognitifDocError = '';
             renderUnitSubMenu('tk');
         }
-        function handleSelectKelasKognitif(v) { appState.selectedKelasKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
-        function handleSelectSemesterKognitif(v) { appState.selectedSemesterKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
-        function handleSelectTahunKognitif(v) { appState.selectedTahunKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; renderUnitSubMenu('tk'); }
+        function handleSelectKelasKognitif(v) { appState.selectedKelasKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; getPaginationState('raport_kognitif').page = 1; renderUnitSubMenu('tk'); }
+        function handleSelectSemesterKognitif(v) { appState.selectedSemesterKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; getPaginationState('raport_kognitif').page = 1; renderUnitSubMenu('tk'); }
+        function handleSelectTahunKognitif(v) { appState.selectedTahunKognitif = v || 'SEMUA'; appState.classDocError.kognitif = ''; getPaginationState('raport_kognitif').page = 1; renderUnitSubMenu('tk'); }
         function getFilteredKognitif() {
             const kt = String(appState.selectedKelasKognitif || 'SEMUA').trim().toLowerCase(), st = String(appState.selectedSemesterKognitif || 'SEMUA').trim().toLowerCase(), tt = String(appState.selectedTahunKognitif || 'SEMUA').trim().toLowerCase();
             return (appState.raport_kognitif || []).filter(r => (!kt || kt === 'semua' || String(r.Kelas || '').trim().toLowerCase() === kt) && (!st || st === 'semua' || String(r.Semester || '').trim().toLowerCase() === st) && (!tt || tt === 'semua' || String(r['Tahun Ajaran'] || '').trim().toLowerCase() === tt));
@@ -2003,13 +2073,14 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                             <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[640px]">
                                 <thead><tr class="border-b border-stone-200 text-[11px] font-extrabold uppercase text-slate-500"><th class="py-3 px-2">No</th><th class="py-3 px-2">Nama &amp; Kelas</th><th class="py-3 px-2">Semester / TA</th><th class="py-3 px-2">JUMLAH</th><th class="py-3 px-2">Rata-Rata</th><th class="py-3 px-2">Predikat</th><th class="py-3 px-2">Peringkat</th><th class="py-3 px-2 text-right">Aksi</th></tr></thead>
                                 <tbody class="divide-y divide-stone-100">
-                                    ${filteredRows.length === 0 ? `<tr><td colspan="8" class="py-6 text-center text-slate-500 text-xs">Belum ada data raport kognitif sesuai filter.</td></tr>` : filteredRows.map((r, idx) => {
+                                    ${filteredRows.length === 0 ? `<tr><td colspan="8" class="py-6 text-center text-slate-500 text-xs">Belum ada data raport kognitif sesuai filter.</td></tr>` : (() => { const kogMeta = paginateArray(filteredRows, 'raport_kognitif'); return kogMeta.pageItems.map((r, idx) => {
                                         const m = computeKognitifRowMetrics(r);
-                                        return `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${idx + 1}</td><td class="py-3 px-2"><div class="font-bold text-amanna-950">${escapeHtml(r.Nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.Kelas || '-')}</div></td><td class="py-3 px-2 text-xs">${escapeHtml(r.Semester || '-')} • ${escapeHtml(r['Tahun Ajaran'] || '-')}</td><td class="py-3 px-2 font-mono font-bold">${escapeHtml(r.JUMLAH || String(m.jumlah))}</td><td class="py-3 px-2 font-mono font-bold text-amanna-800">${escapeHtml(r['Rata-Rata'] || r['rata-rata'] || String(m.rataRata))}</td><td class="py-3 px-2"><span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-extrabold border ${getPredikatBadgeClass(m.predikat)}">${escapeHtml(m.predikat)}</span></td><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full bg-gold-100 text-amanna-950 font-extrabold text-xs">#${escapeHtml(r.Peringkat || r.peringkat || '-')}</span></td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakRaportKognitifDocs('${escapeJs(r.id_kognitif)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editRaportKognitif('${escapeJs(r.id_kognitif)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteRaportKognitif('${escapeJs(r.id_kognitif)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`;
-                                    }).join('')}
+                                        return `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${kogMeta.startIdx + idx + 1}</td><td class="py-3 px-2"><div class="font-bold text-amanna-950">${escapeHtml(r.Nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.Kelas || '-')}</div></td><td class="py-3 px-2 text-xs">${escapeHtml(r.Semester || '-')} • ${escapeHtml(r['Tahun Ajaran'] || '-')}</td><td class="py-3 px-2 font-mono font-bold">${escapeHtml(r.JUMLAH || String(m.jumlah))}</td><td class="py-3 px-2 font-mono font-bold text-amanna-800">${escapeHtml(r['Rata-Rata'] || r['rata-rata'] || String(m.rataRata))}</td><td class="py-3 px-2"><span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-extrabold border ${getPredikatBadgeClass(m.predikat)}">${escapeHtml(m.predikat)}</span></td><td class="py-3 px-2"><span class="px-2 py-0.5 rounded-full bg-gold-100 text-amanna-950 font-extrabold text-xs">#${escapeHtml(r.Peringkat || r.peringkat || '-')}</span></td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakRaportKognitifDocs('${escapeJs(r.id_kognitif)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editRaportKognitif('${escapeJs(r.id_kognitif)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteRaportKognitif('${escapeJs(r.id_kognitif)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`;
+                                    }).join(''); })()}
                                 </tbody>
                             </table>
                         </div>
+                        ${renderPaginationControlsHtml('raport_kognitif', 'tk', paginateArray(filteredRows, 'raport_kognitif'))}
                     </div>
                 </div>
             `;
@@ -2178,10 +2249,11 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                                 <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
                                     <thead><tr class="border-b border-stone-200 text-[11px] font-extrabold uppercase text-slate-500"><th class="py-3 px-2">No</th><th class="py-3 px-2">Nama Siswa</th><th class="py-3 px-2">NIK / NISN</th><th class="py-3 px-2">TTL &amp; JK</th><th class="py-3 px-2">Orang Tua</th><th class="py-3 px-2 text-right">Aksi</th></tr></thead>
                                     <tbody class="divide-y divide-stone-100">
-                                        ${list.map((s, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${idx + 1}</td><td class="py-3 px-2 font-bold text-amanna-950">${escapeHtml(s.nama_siswa)}</td><td class="py-3 px-2 font-mono text-xs">NIK: ${escapeHtml(s.nik || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.ttl || '-')} • ${escapeHtml(s.jenis_kelamin || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.nama_ayah || '-')} / ${escapeHtml(s.nama_ibu || '-')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakDariTemplateDocs('${lembagaUnit}', '${escapeJs(s.id_siswa)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('')}
+                                        ${(() => { const sisKey = lembagaUnit === 'tk' ? 'siswa_tk' : 'siswa_madrasah'; const sisMeta = paginateArray(list, sisKey); return sisMeta.pageItems.map((s, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${sisMeta.startIdx + idx + 1}</td><td class="py-3 px-2 font-bold text-amanna-950">${escapeHtml(s.nama_siswa)}</td><td class="py-3 px-2 font-mono text-xs">NIK: ${escapeHtml(s.nik || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.ttl || '-')} • ${escapeHtml(s.jenis_kelamin || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.nama_ayah || '-')} / ${escapeHtml(s.nama_ibu || '-')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakDariTemplateDocs('${lembagaUnit}', '${escapeJs(s.id_siswa)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); })()}
                                     </tbody>
                                 </table>
                             </div>
+                            ${renderPaginationControlsHtml(lembagaUnit === 'tk' ? 'siswa_tk' : 'siswa_madrasah', lembagaUnit, paginateArray(list, lembagaUnit === 'tk' ? 'siswa_tk' : 'siswa_madrasah'))}
                         `}
                     </div>
                 </div>
@@ -2329,6 +2401,21 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
             finally { hidePrintLoading(); }
         }
 
+        function renderDeskriptifSelectOptions(selectedVal) {
+            const val = String(selectedVal || '').trim().toLowerCase();
+            const options = [
+                'Sangat Baik',
+                'Baik',
+                'Cukup',
+                'Perlu Bimbingan'
+            ];
+            return `
+                <option value="">-- Pilih Penilaian --</option>
+                ${options.map(opt => `
+                    <option value="${escapeAttr(opt)}" ${val === opt.toLowerCase() ? 'selected' : ''}>${escapeHtml(opt)}</option>
+                `).join('')}
+            `;
+        }
         function renderRaportDeskriptifModuleHtml(currentActionKey) {
             const list = appState.raport_deskriptif_tk || [];
             if (currentActionKey === 'input_raport_kognitif') {
@@ -2409,11 +2496,11 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                             <div class="bg-[#faf7f2]/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
                                 <div class="text-xs font-extrabold uppercase tracking-wider text-amanna-900">Capaian Perkembangan Deskriptif</div>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Nilai Agama &amp; Budi Pekerti *</label><textarea id="desk-nilai-agama" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm">${escapeHtml(editData?.nilai_agama || '')}</textarea></div>
-                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Jati Diri *</label><textarea id="desk-jati-diri" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm">${escapeHtml(editData?.jati_diri || '')}</textarea></div>
-                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Literasi &amp; STEAM *</label><textarea id="desk-literasi" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm">${escapeHtml(editData?.literasi || '')}</textarea></div>
-                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Projek P5 *</label><textarea id="desk-p5" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm">${escapeHtml(editData?.p5 || '')}</textarea></div>
-                                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Catatan Perkembangan / Refleksi *</label><textarea id="desk-perkembangan" rows="2" required class="w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm">${escapeHtml(editData?.perkembangan || '')}</textarea></div>
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Nilai Agama &amp; Budi Pekerti *</label><select id="desk-nilai-agama" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold">${renderDeskriptifSelectOptions(editData?.nilai_agama)}</select></div>
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Jati Diri *</label><select id="desk-jati-diri" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold">${renderDeskriptifSelectOptions(editData?.jati_diri)}</select></div>
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Literasi &amp; STEAM *</label><select id="desk-literasi" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold">${renderDeskriptifSelectOptions(editData?.literasi)}</select></div>
+                                    <div><label class="block text-xs font-bold text-slate-700 mb-1">Projek P5 *</label><select id="desk-p5" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold">${renderDeskriptifSelectOptions(editData?.p5)}</select></div>
+                                    <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">Catatan Perkembangan / Refleksi *</label><select id="desk-perkembangan" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold">${renderDeskriptifSelectOptions(editData?.perkembangan)}</select></div>
                                 </div>
                             </div>
                             <div class="bg-[#faf7f2]/70 p-4 sm:p-5 rounded-2xl border border-stone-200/90 space-y-3.5">
@@ -2451,10 +2538,11 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                             <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[580px]">
                                 <thead><tr class="border-b border-stone-200 text-[11px] font-extrabold uppercase text-slate-500"><th class="py-3 px-2">No</th><th class="py-3 px-2">Nama &amp; Kelas</th><th class="py-3 px-2">Semester / TA</th><th class="py-3 px-2">Absensi</th><th class="py-3 px-2 text-right">Aksi</th></tr></thead>
                                 <tbody class="divide-y divide-stone-100">
-                                    ${list.map((r, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${idx + 1}</td><td class="py-3 px-2"><div class="font-bold text-amanna-950">${escapeHtml(r.nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.kelas || '-')} • NIK: ${escapeHtml(r.nik || '-')}</div></td><td class="py-3 px-2 text-xs">${escapeHtml(r.semester || '-')} • ${escapeHtml(r.tahun || '-')}</td><td class="py-3 px-2 text-xs">S:${escapeHtml(r.sakit || '0')} I:${escapeHtml(r.izin || '0')} A:${escapeHtml(r.alpa || '0')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakRaportKognitifDariTemplateDocs('${escapeJs(r.id_raport)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editRaportDeskriptif('${escapeJs(r.id_raport)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteRaportDeskriptif('${escapeJs(r.id_raport)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('')}
+                                    ${(() => { const deskMeta = paginateArray(list, 'raport_deskriptif'); return deskMeta.pageItems.map((r, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${deskMeta.startIdx + idx + 1}</td><td class="py-3 px-2"><div class="font-bold text-amanna-950">${escapeHtml(r.nama)}</div><div class="text-xs text-slate-500">${escapeHtml(r.kelas || '-')} • NIK: ${escapeHtml(r.nik || '-')}</div></td><td class="py-3 px-2 text-xs">${escapeHtml(r.semester || '-')} • ${escapeHtml(r.tahun || '-')}</td><td class="py-3 px-2 text-xs">S:${escapeHtml(r.sakit || '0')} I:${escapeHtml(r.izin || '0')} A:${escapeHtml(r.alpa || '0')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakRaportKognitifDariTemplateDocs('${escapeJs(r.id_raport)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editRaportDeskriptif('${escapeJs(r.id_raport)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteRaportDeskriptif('${escapeJs(r.id_raport)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); })()}
                                 </tbody>
                             </table>
                         </div>
+                        ${renderPaginationControlsHtml('raport_deskriptif', 'tk', paginateArray(list, 'raport_deskriptif'))}
                     </div>
                 </div>
             `;
@@ -3090,9 +3178,9 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                             <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
                                 <thead><tr class="border-b border-stone-200 text-[11px] font-extrabold uppercase text-slate-500"><th class="py-3 px-2">No</th><th class="py-3 px-2">No. Ijazah</th><th class="py-3 px-2">Nama Siswa</th><th class="py-3 px-2">Kelas / Tahun</th><th class="py-3 px-2">Status</th><th class="py-3 px-2 text-right">Aksi</th></tr></thead>
                                 <tbody class="divide-y divide-stone-100">
-                                    ${list.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">Belum ada data ijazah tersimpan.</td></tr>` : list.map((r, idx) => `
+                                    ${list.length === 0 ? `<tr><td colspan="6" class="py-6 text-center text-slate-500 text-xs">Belum ada data ijazah tersimpan.</td></tr>` : (() => { const ijzKey = lembagaUnit === 'tk' ? 'ijazah_tk' : 'ijazah_madrasah'; const ijzMeta = paginateArray(list, ijzKey); return ijzMeta.pageItems.map((r, idx) => `
                                         <tr class="hover:bg-[#faf7f2]">
-                                            <td class="py-3 px-2 font-mono text-xs text-slate-500">${idx + 1}</td>
+                                            <td class="py-3 px-2 font-mono text-xs text-slate-500">${ijzMeta.startIdx + idx + 1}</td>
                                             <td class="py-3 px-2 font-mono text-xs font-bold text-amanna-900">${escapeHtml(r.nomor_ijazah || '-')}</td>
                                             <td class="py-3 px-2"><div class="font-bold text-amanna-950">${escapeHtml(r.nama_siswa)}</div><div class="text-xs text-slate-500">NIK: ${escapeHtml(r.nik || '-')}</div></td>
                                             <td class="py-3 px-2 text-xs">${escapeHtml(r.kelas || '-')} • ${escapeHtml(r.tahun_lulus || '-')}</td>
@@ -3103,10 +3191,11 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                                                 <button type="button" onclick="deleteIjazah('${lembagaUnit}', '${escapeJs(r.id_ijazah)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                                             </td>
                                         </tr>
-                                    `).join('')}
+                                    `).join(''); })()}
                                 </tbody>
                             </table>
                         </div>
+                        ${renderPaginationControlsHtml(lembagaUnit === 'tk' ? 'ijazah_tk' : 'ijazah_madrasah', lembagaUnit, paginateArray(list, lembagaUnit === 'tk' ? 'ijazah_tk' : 'ijazah_madrasah'))}
                     </div>
                 </div>
             `;
