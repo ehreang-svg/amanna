@@ -356,7 +356,7 @@
                     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200/90 shadow-xs">
                         <div class="text-[11px] font-bold uppercase text-amanna-700 mb-1">Jam Operasional</div>
                         <div id="tk-jam" class="text-base sm:text-lg font-extrabold text-amanna-950"></div>
-                        <p class="text-xs text-slate-500 mt-1">Waktu kegiatan bermain sambil belajar &amp; pembiasaan adab.</p>
+                        <p class="text-xs text-slate-500 mt-1">Bermain sambil belajar &amp; pembiasaan adab.</p>
                     </div>
                     <div class="bg-[#fffbeb] p-4 sm:p-6 rounded-2xl border border-gold-400/50 shadow-xs">
                         <div class="text-[11px] font-bold uppercase text-gold-700 mb-1 flex items-center gap-1.5">
@@ -437,7 +437,7 @@
                     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200/90 shadow-xs">
                         <div class="text-[11px] font-bold uppercase text-amanna-700 mb-1">Kepala Madrasah</div>
                         <div id="madrasah-pimpinan" class="text-base sm:text-lg font-extrabold text-amanna-950"></div>
-                        <p class="text-xs text-slate-500 mt-1">Pimpinan akademik, kesiswaan, dan pembinaan santri.</p>
+                        <p class="text-xs text-slate-500 mt-1">Pimpinan akademik dan pembinaan santri.</p>
                     </div>
                     <div class="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200/90 shadow-xs">
                         <div class="text-[11px] font-bold uppercase text-amanna-700 mb-1">Jam Operasional</div>
@@ -795,7 +795,7 @@
 
             <div class="bg-white rounded-2xl border border-stone-200 px-4 py-3 text-xs text-slate-700 flex items-center gap-2.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping shrink-0"></span>
-                <span id="print-loading-detail" class="leading-snug">Menghubungkan ke Google Apps Script &amp; Google Docs...</span>
+                <span id="print-loading-detail" class="leading-snug">Menghubungkan ke Database Amanna...</span>
             </div>
         </div>
     </div>
@@ -988,7 +988,7 @@
                     desc: 'Pengelolaan data induk dan cetak daftar siswa lembaga TK Amanna (sheet DATA SISWA TK).',
                     actions: [
                         { key: 'input_data_siswa', label: 'INPUT DATA SISWA', icon: 'user-plus', desc: 'Form input data siswa sesuai template Google Docs RAUDHATUL ATHFAL AMANNA.' },
-                        { key: 'cetak_data_siswa', label: 'CETAK DATA SISWA', icon: 'printer', desc: 'Cetak Identitas Siswa & Sampul Raport via Google Apps Script.' }
+                        { key: 'cetak_data_siswa', label: 'CETAK DATA SISWA', icon: 'printer', desc: 'Cetak Identitas Siswa & Sampul TK.' }
                     ]
                 },
                 raport: {
@@ -997,7 +997,7 @@
                     actions: [
                         { key: 'input_raport_deskriptif', label: 'INPUT RAPORT DESKRIPTIF', icon: 'file-edit', desc: 'Input capaian perkembangan deskriptif siswa TK.' },
                         { key: 'input_raport_kognitif', label: 'INPUT RAPORT KOGNITIF', icon: 'brain', desc: 'Input penilaian aspek kognitif dan pembelajaran siswa TK.' },
-                        { key: 'cetak_raport', label: 'CETAK RAPORT DESKRIPTIF', icon: 'printer', desc: 'Cetak dokumen raport siswa TK via Google Apps Script.' }
+                        { key: 'cetak_raport', label: 'CETAK RAPORT DESKRIPTIF', icon: 'printer', desc: 'Cetak dokumen raport siswa TK.' }
                     ]
                 },
                 ijazah: {
@@ -1005,7 +1005,7 @@
                     desc: 'Pengelolaan data kelulusan dan cetak ijazah siswa lembaga TK Amanna.',
                     actions: [
                         { key: 'input_ijazah', label: 'INPUT IJAZAH', icon: 'file-plus-2', desc: 'Input nomor seri, tanggal kelulusan, dan data ijazah TK.' },
-                        { key: 'cetak_ijazah', label: 'CETAK IJAZAH', icon: 'printer', desc: 'Cetak blangko/dokumen ijazah TK via Google Apps Script.' }
+                        { key: 'cetak_ijazah', label: 'CETAK IJAZAH', icon: 'printer', desc: 'Cetak blangko/dokumen ijazah TK.' }
                     ]
                 }
             },
@@ -1013,10 +1013,10 @@
                 ringkasan: { label: 'Ringkasan / Informasi Madrasah', icon: 'info', isRestricted: false },
                 data_siswa: {
                     label: 'DATA SISWA', icon: 'users', isRestricted: true,
-                    desc: 'Pengelolaan data induk dan cetak daftar siswa lembaga MADRASAH Amanna (sheet DATA SISWA MADRASAH).',
+                    desc: 'Pengelolaan data induk dan cetak daftar siswa lembaga MADRASAH AMANNA.',
                     actions: [
                         { key: 'input_data_siswa', label: 'INPUT DATA SISWA', icon: 'user-plus', desc: 'Form input data siswa sesuai template Google Docs MADRASAH DINIYYAH TAKMILIYAH AMANNA.' },
-                        { key: 'cetak_data_siswa', label: 'CETAK DATA SISWA', icon: 'printer', desc: 'Cetak Identitas Siswa & Sampul Raport via Google Apps Script.' }
+                        { key: 'cetak_data_siswa', label: 'CETAK DATA SISWA', icon: 'printer', desc: 'Cetak Identitas Siswa & Sampul Madrasah.' }
                     ]
                 },
                 raport: {
@@ -1024,7 +1024,7 @@
                     desc: 'Pengelolaan input nilai dan cetak raport siswa lembaga MADRASAH Amanna.',
                     actions: [
                         { key: 'input_raport', label: 'INPUT RAPORT', icon: 'file-edit', desc: 'Input nilai akademik, adab, dan tahfidz siswa MADRASAH.' },
-                        { key: 'cetak_raport', label: 'CETAK RAPORT', icon: 'printer', desc: 'Cetak dokumen raport siswa MADRASAH via Google Apps Script.' }
+                        { key: 'cetak_raport', label: 'CETAK RAPORT', icon: 'printer', desc: 'Cetak dokumen raport siswa MADRASAH.' }
                     ]
                 },
                 ijazah: {
@@ -1032,7 +1032,7 @@
                     desc: 'Pengelolaan data kelulusan dan cetak ijazah siswa lembaga MADRASAH Amanna.',
                     actions: [
                         { key: 'input_ijazah', label: 'INPUT IJAZAH', icon: 'file-plus-2', desc: 'Input nomor seri, tanggal kelulusan, dan data ijazah MADRASAH.' },
-                        { key: 'cetak_ijazah', label: 'CETAK IJAZAH', icon: 'printer', desc: 'Cetak blangko/dokumen ijazah MADRASAH via Google Apps Script.' }
+                        { key: 'cetak_ijazah', label: 'CETAK IJAZAH', icon: 'printer', desc: 'Cetak blangko/dokumen ijazah MADRASAH.' }
                     ]
                 }
             }
@@ -1175,7 +1175,7 @@ async function initApp() {
             await fetchFromAppsScript(false);
             if (statusEl) statusEl.textContent = 'Terhubung! Menyiapkan halaman...';
         } catch (_) {
-            if (statusEl) statusEl.textContent = 'Menggunakan data tersimpan...';
+            if (statusEl) statusEl.textContent = 'Menggunakan Database Yayasan Amanna...';
         }
     }
 
@@ -1271,7 +1271,7 @@ async function initApp() {
                 }
                 persistLocal();
                 renderAll();
-                if (showToastMsg) showToast('Data berhasil dimuat dari Google Sheets.', 'success');
+                if (showToastMsg) showToast('Data berhasil dimuat dari Database.', 'success');
             } catch (err) {
                 if (showToastMsg) showToast(`Gagal memuat dari GS (${err.message}). Menampilkan data lokal.`, 'error');
             }
@@ -1301,7 +1301,7 @@ async function initApp() {
             await postToAppsScript({ action: 'batch_upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'RAPOT KOGNITIF', rows: appState.raport_kognitif.map(toSheetKognitifRow) });
             await postToAppsScript({ action: 'batch_upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'IJAZAH TK', rows: appState.ijazah_tk.map(r => toSheetIjazahRow(r, 'tk')) });
             await postToAppsScript({ action: 'batch_upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'IJAZAH MADRASAH', rows: appState.ijazah_madrasah.map(r => toSheetIjazahRow(r, 'madrasah')) });
-            showToast('Seluruh data dikirim ke Google Sheets (POST).', 'success');
+            showToast('Seluruh data dikirim ke database Yayasan Amanna.', 'success');
             hideOperationLoading();
         }
 
@@ -1615,7 +1615,7 @@ async function initApp() {
             const url = (document.getElementById('gs-webapp-url')?.value || appState.gsUrl || '').trim();
             if (!url) { appState.docGenError[lembagaUnit] = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu(lembagaUnit); showToast('URL Apps Script belum diisi.', 'error'); return; }
             appState.classDocError[lembagaUnit] = ''; appState.docGenError[lembagaUnit] = '';
-            showPrintLoading(`Mencetak 1 Kelas (${activeKelas}) via Apps Script`, `Semester ${activeSemester} • TA ${activeTahun} (${students.length} siswa).`, `Menyiapkan data ${students.length} siswa...`);
+            showPrintLoading(`Mencetak 1 Kelas (${activeKelas})`, `Semester ${activeSemester} • TA ${activeTahun} (${students.length} siswa).`, `Menyiapkan data ${students.length} siswa...`);
             try {
                 const json = await generateBatchWithProgress(url, { templateId: cfg.template_id, folderKey: lembagaUnit === 'madrasah' ? 'data_siswa_madrasah' : 'data_siswa_tk', fileName: `IDENTITAS_1_KELAS_${lembagaUnit.toUpperCase()}_${activeKelas}_${activeSemester}_${activeTahun}`, keepDocCopy: true }, students.map(s => buildSiswaPlaceholders(s)), 'Data siswa');
                 const docUrl = json?.docUrl || json?.docurl || json?.documentUrl || '';
@@ -1625,7 +1625,7 @@ async function initApp() {
                     appState.generatedClassDocs[lembagaUnit][filterKey] = { docUrl, pdfUrl, fileName: json.fileName || `IDENTITAS_1_KELAS_${cfg.lembaga_label}`, totalSiswa: json.totalSiswa || students.length, generatedAt: new Date().toLocaleTimeString('id-ID') };
                     renderUnitSubMenu(lembagaUnit);
                     window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                    showToast(`Dokumen 1 Kelas berhasil dibuat via Apps Script.`, 'success');
+                    showToast(`Dokumen 1 Kelas berhasil dibuat.`, 'success');
                 } else {
                     const errMsg = json?.message || 'Apps Script tidak mengembalikan docUrl/pdfUrl.';
                     appState.classDocError[lembagaUnit] = errMsg; renderUnitSubMenu(lembagaUnit); showToast(errMsg, 'error');
@@ -1646,7 +1646,7 @@ async function initApp() {
             if (!rows.length) { const msg = 'Tidak ada data raport yang sesuai filter.'; appState.classDocError.raport = msg; renderUnitSubMenu('tk'); showToast(msg, 'error'); return; }
             const url = (document.getElementById('gs-webapp-url')?.value || appState.gsUrl || '').trim();
             if (!url) { appState.raportDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
-            showPrintLoading(`Mencetak Raport 1 Kelas (${activeKelas}) via Apps Script`, `Semester ${activeSemester} • TA ${activeTahun} (${rows.length} siswa).`, `Menyiapkan data ${rows.length} raport...`);
+            showPrintLoading(`Mencetak Raport 1 Kelas (${activeKelas})`, `Semester ${activeSemester} • TA ${activeTahun} (${rows.length} siswa).`, `Menyiapkan data ${rows.length} raport...`);
             try {
                 const json = await generateBatchWithProgress(url, { templateId: cfg.raport_kognitif_template_id, folderKey: 'raport_deskriptif', fileName: `RAPORT_DESKRIPTIF_1_KELAS_TK_${activeKelas}_${activeSemester}_${activeTahun}`, keepDocCopy: true }, rows.map(r => buildRaportKognitifPlaceholders(r)), 'Raport');
                 const docUrl = json?.docUrl || json?.docurl || json?.documentUrl || '';
@@ -1656,7 +1656,7 @@ async function initApp() {
                     appState.generatedClassDocs.raport[filterKey] = { docUrl, pdfUrl, fileName: json.fileName || `RAPORT_1_KELAS_TK`, totalSiswa: json.totalSiswa || rows.length, generatedAt: new Date().toLocaleTimeString('id-ID') };
                     renderUnitSubMenu('tk');
                     window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                    showToast(`Dokumen Raport 1 Kelas berhasil dibuat via Apps Script.`, 'success');
+                    showToast(`Dokumen Raport 1 Kelas berhasil dibuat.`, 'success');
                 } else {
                     const errMsg = json?.message || 'Apps Script tidak mengembalikan docUrl/pdfUrl.';
                     appState.classDocError.raport = errMsg; renderUnitSubMenu('tk'); showToast(errMsg, 'error');
@@ -1858,7 +1858,7 @@ async function initApp() {
             persistLocal(); renderUnitSubMenu('tk');
             const savedRow = appState.raport_kognitif.find(r => r.id_kognitif === id_kognitif) || record;
             const sync = await postToAppsScript({ action: 'upsert', spreadsheetId: TARGET_SPREADSHEET_ID, sheet: 'RAPOT KOGNITIF', keyColumn: 'Nama', key: savedRow.Nama, data: toSheetKognitifRow(savedRow) });
-            showToast(sync.ok ? `Raport kognitif ${savedRow.Nama} disimpan & dikirim ke Google Sheet.` : `Raport kognitif ${savedRow.Nama} tersimpan lokal.`, 'success');
+            showToast(sync.ok ? `Raport kognitif ${savedRow.Nama} disimpan & dikirim ke Database Yayasan Amanna.` : `Raport kognitif ${savedRow.Nama} tersimpan lokal.`, 'success');
         }
         function editRaportKognitif(idKog) { appState.editingKognitifId = idKog; appState.activeMenuAction.tk.raport = 'input_raport_kognitif'; renderUnitSubMenu('tk'); window.scrollTo({ top: 280, behavior: 'smooth' }); }
         function cancelEditRaportKognitif() { appState.editingKognitifId = ''; renderUnitSubMenu('tk'); }
@@ -2049,7 +2049,7 @@ async function initApp() {
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                             <div>
                                 <h4 class="text-base sm:text-lg font-extrabold text-amanna-950">Daftar Raport Kognitif (${filteredRows.length} / ${list.length})</h4>
-                                <p class="text-xs text-slate-500">Cetak satuan &amp; 1 kelas diproses langsung melalui Google Apps Script.</p>
+                                <p class="text-xs text-slate-500">Cetak satuan &amp; 1 kelas diproses langsung dari Database Yayasan Amanna.</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <select aria-label="Pilih siswa untuk cetak raport kognitif" onchange="handleSelectCetakKognitif(this.value)" class="max-w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-bold">
@@ -2798,7 +2798,7 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                 const existingIdx = appState.akun.findIndex(a => a.email.toLowerCase() === rec.email.toLowerCase());
                 if (existingIdx >= 0) appState.akun[existingIdx] = rec; else appState.akun.push(rec); imported++;
             });
-            persistLocal(); renderAdminAkunTable(); showToast(`${imported} akun berhasil diimpor dari CSV.`, 'success');
+            persistLocal(); renderAdminAkunTable(); showToast(`${imported} akun berhasil diimpor dari Database Yayasan Amanna.`, 'success');
         }
         
         function getIjazahList(lembagaUnit) {
@@ -3030,7 +3030,7 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
             }
             const cacheKey = `ijazah_${lembagaUnit}`;
             showPrintLoading(
-                `Mencetak Massal Ijazah ${cfg.lembaga_label} via Apps Script`,
+                `Mencetak Massal Ijazah ${cfg.lembaga_label}`,
                 `Memproses ${list.length} dokumen ijazah ${cfg.lembaga_label}.`,
                 `Menyiapkan data ${list.length} ijazah...`
             );
