@@ -1585,6 +1585,25 @@ async function initApp() {
         function handleSelectSemesterRaport(v) { appState.selectedSemesterRaport = v || 'SEMUA'; appState.classDocError.raport = ''; syncSelectedRaportAfterFilter(); renderUnitSubMenu('tk'); }
         function handleSelectTahunRaport(v) { appState.selectedTahunRaport = v || 'SEMUA'; appState.classDocError.raport = ''; syncSelectedRaportAfterFilter(); renderUnitSubMenu('tk'); }
 
+        async function postPrintJson(url, payload) {
+            const response = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+            const json = JSON.parse(await response.text());
+            if (!response.ok || !json || json.status !== 'ok') throw new Error(json?.message || `HTTP ${response.status}`);
+            return json;
+        }
+        async function generateBatchWithProgress(url, config, items, titleLabel) {
+            if (!Array.isArray(items) || !items.length) throw new Error('Tidak ada data untuk dicetak.');
+            const started = await postPrintJson(url, { action: 'batch_progress_start', templateId: config.templateId, folderKey: config.folderKey, fileName: config.fileName, total: items.length, keepDocCopy: config.keepDocCopy !== false });
+            const jobId = started.jobId;
+            for (let i = 0; i < items.length; i++) {
+                const result = await postPrintJson(url, { action: 'batch_progress_step', jobId, index: i, placeholders: items[i] || {} });
+                const done = i + 1, pct = Math.round(done / items.length * 90);
+                updatePrintLoadingDetail(`${done}/${items.length} dokumen selesai diproses — ${titleLabel || 'Membuat dokumen'}...`, pct);
+            }
+            updatePrintLoadingDetail(`Menyatukan ${items.length}/${items.length} dokumen dan membuat PDF...`, 94);
+            return await postPrintJson(url, { action: 'batch_progress_finish', jobId });
+        }
+
         async function cetakSatuKelasDocs(lembagaUnit, openMode = 'doc') {
             const cfg = TEMPLATE_DOCS_CONFIG[lembagaUnit];
             const activeKelas = appState.selectedKelasSiswa?.[lembagaUnit] || 'SEMUA';
@@ -1598,16 +1617,7 @@ async function initApp() {
             appState.classDocError[lembagaUnit] = ''; appState.docGenError[lembagaUnit] = '';
             showPrintLoading(`Mencetak 1 Kelas (${activeKelas}) via Apps Script`, `Semester ${activeSemester} • TA ${activeTahun} (${students.length} siswa).`, `Menyiapkan data ${students.length} siswa...`);
             try {
-                const res = await fetch(url, {
-                    method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generate_doc_kelas_siswa', lembaga: lembagaUnit, kelas: activeKelas, semester: activeSemester, tahun_ajaran: activeTahun,
-                        templateId: cfg.template_id, sheet: cfg.sheet_name, keepDocCopy: true,
-                        students: students.map(s => ({ id_siswa: s.id_siswa, kelas: getSiswaKelasValue(s), semester: getSiswaSemesterValue(s), tahun_ajaran: getSiswaTahunValue(s), data: toSheetSiswaRow(s), placeholders: buildSiswaPlaceholders(s) }))
-                    })
-                });
-                const json = JSON.parse(await res.text());
-                updatePrintLoadingDetail('Memproses hasil dokumen dari Apps Script...', 88);
+                const json = await generateBatchWithProgress(url, { templateId: cfg.template_id, folderKey: lembagaUnit === 'madrasah' ? 'data_siswa_madrasah' : 'data_siswa_tk', fileName: `IDENTITAS_1_KELAS_${lembagaUnit.toUpperCase()}_${activeKelas}_${activeSemester}_${activeTahun}`, keepDocCopy: true }, students.map(s => buildSiswaPlaceholders(s)), 'Data siswa');
                 const docUrl = json?.docUrl || json?.docurl || json?.documentUrl || '';
                 const pdfUrl = json?.pdfUrl || json?.downloadUrl || '';
                 const targetUrl = openMode === 'pdf' ? (pdfUrl || docUrl) : (docUrl || pdfUrl);
@@ -1638,16 +1648,7 @@ async function initApp() {
             if (!url) { appState.raportDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
             showPrintLoading(`Mencetak Raport 1 Kelas (${activeKelas}) via Apps Script`, `Semester ${activeSemester} • TA ${activeTahun} (${rows.length} siswa).`, `Menyiapkan data ${rows.length} raport...`);
             try {
-                const res = await fetch(url, {
-                    method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generate_doc_kelas_raport', lembaga: 'tk', kelas: activeKelas, semester: activeSemester, tahun: activeTahun, tahun_ajaran: activeTahun,
-                        templateId: cfg.raport_kognitif_template_id, sheet: 'DESKRIPTIF', spreadsheetId: TARGET_SPREADSHEET_ID, keepDocCopy: true,
-                        reports: rows.map(r => ({ id_raport: r.id_raport, kelas: r.kelas || '', semester: r.semester || '', tahun: r.tahun || '', data: toSheetDeskriptifRow(r), placeholders: buildRaportKognitifPlaceholders(r) }))
-                    })
-                });
-                const json = JSON.parse(await res.text());
-                updatePrintLoadingDetail('Memproses hasil dokumen dari Apps Script...', 88);
+                const json = await generateBatchWithProgress(url, { templateId: cfg.raport_kognitif_template_id, folderKey: 'raport_deskriptif', fileName: `RAPORT_DESKRIPTIF_1_KELAS_TK_${activeKelas}_${activeSemester}_${activeTahun}`, keepDocCopy: true }, rows.map(r => buildRaportKognitifPlaceholders(r)), 'Raport');
                 const docUrl = json?.docUrl || json?.docurl || json?.documentUrl || '';
                 const pdfUrl = json?.pdfUrl || json?.downloadUrl || '';
                 const targetUrl = openMode === 'pdf' ? (pdfUrl || docUrl) : (docUrl || pdfUrl);
@@ -1918,8 +1919,7 @@ async function initApp() {
             if (!url) { appState.kognitifDocError = 'URL Google Apps Script Web App belum diisi.'; renderUnitSubMenu('tk'); showToast('URL Apps Script belum diisi.', 'error'); return; }
             showPrintLoading(`Mencetak Raport Kognitif 1 Kelas (${activeKelas})`, `Semester ${activeSemester} • TA ${activeTahun} (${rows.length} siswa).`, `Menyiapkan data ${rows.length} raport kognitif...`);
             try {
-                const res = await fetch(url, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'generate_doc_kelas_raport_kognitif', lembaga: 'tk', kelas: activeKelas, semester: activeSemester, tahun_ajaran: activeTahun, templateId: KOGNITIF_TEMPLATE_ID, sheet: 'RAPOT KOGNITIF', spreadsheetId: TARGET_SPREADSHEET_ID, keepDocCopy: true, reports: rows.map(r => ({ data: toSheetKognitifRow(r), placeholders: buildKognitifTemplatePlaceholders(r) })) }) });
-                const json = JSON.parse(await res.text());
+                const json = await generateBatchWithProgress(url, { templateId: KOGNITIF_TEMPLATE_ID, folderKey: 'raport_kognitif', fileName: `RAPORT_KOGNITIF_1_KELAS_${activeKelas}_${activeSemester}_${activeTahun}`, keepDocCopy: true }, rows.map(r => buildKognitifTemplatePlaceholders(r)), 'Raport kognitif');
                 updatePrintLoadingDetail('Memproses hasil dokumen...', 88);
                 const targetUrl = openMode === 'pdf' ? (json?.pdfUrl || json?.docUrl || '') : (json?.docUrl || json?.pdfUrl || '');
                 if (json && json.status === 'ok' && targetUrl) {
@@ -3035,25 +3035,7 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                 `Menyiapkan data ${list.length} ijazah...`
             );
             try {
-                const res = await fetch(url, {
-                    method: 'POST',
-                    redirect: 'follow',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generate_doc_kelas_ijazah',
-                        lembaga: lembagaUnit,
-                        templateId: cfg.ijazah_template_id,
-                        sheet: cfg.sheet_ijazah,
-                        spreadsheetId: TARGET_SPREADSHEET_ID,
-                        keepDocCopy: true,
-                        items: list.map(r => ({
-                            data: toSheetIjazahRow(r, lembagaUnit),
-                            placeholders: buildIjazahPlaceholders(r, lembagaUnit)
-                        }))
-                    })
-                });
-                const json = JSON.parse(await res.text());
-                updatePrintLoadingDetail('Memproses hasil dokumen massal...', 88);
+                const json = await generateBatchWithProgress(url, { templateId: cfg.ijazah_template_id, folderKey: lembagaUnit === 'madrasah' ? 'ijazah_madrasah' : 'ijazah_tk', fileName: `IJAZAH_MASSAL_${lembagaUnit.toUpperCase()}`, keepDocCopy: true }, list.map(r => buildIjazahPlaceholders(r, lembagaUnit)), 'Ijazah');
                 const targetUrl = openMode === 'pdf' ? (json?.pdfUrl || json?.docUrl || '') : (json?.docUrl || json?.pdfUrl || '');
                 if (json && json.status === 'ok' && targetUrl) {
                     appState.generatedClassDocs[cacheKey]['ALL'] = {
