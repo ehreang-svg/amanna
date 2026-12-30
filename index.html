@@ -967,6 +967,8 @@
             },
             madrasah: {
                 lembaga_label: 'MADRASAH',
+                raport_template_id: '1c0OxmUGKSAcfa_worzUdqtqKyt_kbMv9BpkG53fnuog',
+                raport_template_url: 'https://docs.google.com/document/d/1c0OxmUGKSAcfa_worzUdqtqKyt_kbMv9BpkG53fnuog/edit?usp=drive_link',
                 template_url: 'https://docs.google.com/document/d/1-xpK7xL_NO5VqSmUXOVmraG0etLKBG-nM-iFm0i_5uc/edit?usp=drive_link',
                 template_id: '1-xpK7xL_NO5VqSmUXOVmraG0etLKBG-nM-iFm0i_5uc',
                 nama_satuan: 'MADRASAH DINIYYAH TAKMILIYAH AMANNA', judul_raport: 'LAPORAN HASIL BELAJAR MADRASAH DINIYYAH TAKMILIYAH (MDT) AMANNA',
@@ -1023,8 +1025,9 @@
                     label: 'RAPORT', icon: 'file-text', isRestricted: true,
                     desc: 'Pengelolaan input nilai dan cetak raport siswa lembaga MADRASAH Amanna.',
                     actions: [
-                        { key: 'input_raport', label: 'INPUT RAPORT', icon: 'file-edit', desc: 'Input nilai akademik, adab, dan tahfidz siswa MADRASAH.' },
-                        { key: 'cetak_raport', label: 'CETAK RAPORT', icon: 'printer', desc: 'Cetak dokumen raport siswa MADRASAH.' }
+                        { key: 'input_raport', label: 'INPUT RAPORT MADRASAH', icon: 'file-edit', desc: 'Input nilai setiap mata pelajaran sesuai kelas.' },
+                        { key: 'pengaturan_raport', label: 'PENGATURAN RAPORT', icon: 'settings', desc: 'Atur mata pelajaran dan wali kelas per kelas.' },
+                        { key: 'cetak_raport', label: 'CETAK RAPORT MADRASAH', icon: 'printer', desc: 'Cetak raport melalui template Google Docs Madrasah.' }
                     ]
                 },
                 ijazah: {
@@ -1047,7 +1050,7 @@
             },
             currentUser: { ...VISITOR_USER },
             akun: [], informasi: [], profil_lembaga: [], siswa_tk: [], siswa_madrasah: [],
-            raport_deskriptif_tk: [], raport_kognitif: [], ijazah_tk: [], ijazah_madrasah: [],
+            raport_deskriptif_tk: [], raport_kognitif: [], raport_madrasah: [], pengaturan_raport_madrasah: [], ijazah_tk: [], ijazah_madrasah: [],
             editingSiswaId: { tk: '', madrasah: '' },
             editingDeskriptifId: '', editingKognitifId: '', editingIjazahId: { tk: '', madrasah: '' },
             selectedCetakSiswaId: { tk: '', madrasah: '' },
@@ -1153,6 +1156,8 @@ async function initApp() {
     appState.siswa_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.siswa_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.siswa_madrasah)) : [], 'id_siswa', TEMPLATE_DOCS_CONFIG.madrasah.id_prefix);
     appState.raport_deskriptif_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_deskriptif_tk)) : [...DEFAULT_RAPORT_DESKRIPTIF_TK], 'id_raport', 'DESK');
     appState.raport_kognitif = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.raport_kognitif) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.raport_kognitif)) : [...DEFAULT_RAPORT_KOGNITIF], 'id_kognitif', 'KOG');
+            appState.raport_madrasah = JSON.parse(localStorage.getItem('amanna_raport_madrasah') || '[]');
+            appState.pengaturan_raport_madrasah = JSON.parse(localStorage.getItem('amanna_pengaturan_raport_madrasah') || '[]');
     appState.ijazah_tk = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_tk) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_tk)) : [...DEFAULT_IJAZAH_TK], 'id_ijazah', 'IJZ-TK');
     appState.ijazah_madrasah = ensureUniqueRecordIds(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah) ? JSON.parse(localStorage.getItem(STORAGE_KEYS.ijazah_madrasah)) : [...DEFAULT_IJAZAH_MADRASAH], 'id_ijazah', 'IJZ-MD');
     appState.gsUrl = 'https://script.google.com/macros/s/AKfycbzPJgaInNSjSnF2GshQgXwHfHGSjOakE6VqMYS9nmX1PgA3usjNg4UK-pKrzfjG1B_t/exec';
@@ -1191,6 +1196,8 @@ async function initApp() {
             localStorage.setItem(STORAGE_KEYS.siswa_madrasah, JSON.stringify(appState.siswa_madrasah));
             localStorage.setItem(STORAGE_KEYS.raport_deskriptif_tk, JSON.stringify(appState.raport_deskriptif_tk));
             localStorage.setItem(STORAGE_KEYS.raport_kognitif, JSON.stringify(appState.raport_kognitif));
+            localStorage.setItem('amanna_raport_madrasah', JSON.stringify(appState.raport_madrasah || []));
+            localStorage.setItem('amanna_pengaturan_raport_madrasah', JSON.stringify(appState.pengaturan_raport_madrasah || []));
             localStorage.setItem(STORAGE_KEYS.ijazah_tk, JSON.stringify(appState.ijazah_tk));
             localStorage.setItem(STORAGE_KEYS.ijazah_madrasah, JSON.stringify(appState.ijazah_madrasah));
         }
@@ -1260,6 +1267,10 @@ async function initApp() {
                 if (Array.isArray(mdRows)) appState.siswa_madrasah = ensureUniqueRecordIds(mdRows.map((r, i) => normalizeSiswaRecord(r, 'madrasah', i)).filter(r => r.nama_siswa), 'id_siswa', TEMPLATE_DOCS_CONFIG.madrasah.id_prefix);
                 const deskRows = extractSheetRows(payload, ['DESKRIPTIF', 'deskriptif', 'RAPORT DESKRIPTIF']);
                 if (Array.isArray(deskRows)) appState.raport_deskriptif_tk = ensureUniqueRecordIds(deskRows.map((r, i) => normalizeDeskriptifRecord(r, i)).filter(r => r.nama), 'id_raport', 'DESK');
+                const madRapRows = extractSheetRows(payload, ['RAPORT MADRASAH']);
+                if (Array.isArray(madRapRows)) appState.raport_madrasah = madRapRows.map(normalizeRaportMadrasahRow);
+                const madCfgRows = extractSheetRows(payload, ['PENGATURAN RAPORT MADRASAH']);
+                if (Array.isArray(madCfgRows)) appState.pengaturan_raport_madrasah = madCfgRows.map(r => ({ kelas:String(r.kelas||''), wali_kelas:String(r.wali_kelas||''), kepala_madrasah:String(r.kepala_madrasah||''), mapel_list:parseMapelList(r.mapel_list) }));
                 const ijzTkRows = extractSheetRows(payload, ['IJAZAH TK', 'ijazah_tk']);
                 if (Array.isArray(ijzTkRows)) appState.ijazah_tk = ensureUniqueRecordIds(ijzTkRows.map((r, i) => normalizeIjazahRecord(r, 'tk', i)).filter(r => r.nama_siswa), 'id_ijazah', 'IJZ-TK');
                 const ijzMdRows = extractSheetRows(payload, ['IJAZAH MADRASAH', 'ijazah_madrasah']);
@@ -1405,6 +1416,7 @@ async function initApp() {
             if (activeKey === 'data_siswa') modulPanel.innerHTML = renderDataSiswaModuleHtml(lembagaUnit, currentActionKey);
             else if (lembagaUnit === 'tk' && activeKey === 'raport' && currentActionKey === 'input_raport_kognitif') modulPanel.innerHTML = renderRaportKognitifModuleHtml();
             else if (lembagaUnit === 'tk' && activeKey === 'raport' && (currentActionKey === 'input_raport_deskriptif' || currentActionKey === 'cetak_raport')) modulPanel.innerHTML = renderRaportDeskriptifModuleHtml(currentActionKey);
+            else if (lembagaUnit === 'madrasah' && activeKey === 'raport') modulPanel.innerHTML = renderRaportMadrasahModule(currentActionKey);
             else if (activeKey === 'ijazah') modulPanel.innerHTML = renderIjazahModuleHtml(lembagaUnit, currentActionKey);
             else {
                 modulPanel.innerHTML = `
@@ -1438,6 +1450,7 @@ async function initApp() {
                 'JENIS KELAMIN': s.jenis_kelamin, 'TTL': s.ttl, 'AGAMA': s.agama, 'ANAK KE': s.anak_ke, 'TAHUN MASUK': s.tahun_masuk,
                 'NAMA AYAH': s.nama_ayah, 'NAMA IBU': s.nama_ibu, 'PEKERJAAN AYAH': s.pekerjaan_ayah, 'PEKERJAAN IBU': s.pekerjaan_ibu,
                 'DESA': s.desa, 'KECAMATAN': s.kecamatan, 'KABUPATEN': s.kabupaten, 'PROVINSI': s.provinsi, 'KODE POS': s.kode_pos,
+                'KELAS SEKARANG': s.kelas_sekarang || s.kelas || '', 'TAHUN AJARAN': s.tahun_ajaran || '',
                 'FOTO': s.foto_data, 'tempat_tanggal_ttd': s.tempat_tanggal_ttd
             };
         }
@@ -1465,7 +1478,10 @@ async function initApp() {
                 nik: String(raw['NIK'] ?? raw.nik ?? '').trim(), nisn: String(raw['NISN'] ?? raw.nisn ?? '').trim(),
                 jenis_kelamin: String(raw['JENIS KELAMIN'] ?? raw.jenis_kelamin ?? '').trim(), ttl: String(raw['TTL'] ?? raw.ttl ?? '').trim(),
                 agama: String(raw['AGAMA'] ?? raw.agama ?? 'Islam').trim(), anak_ke: String(raw['ANAK KE'] ?? raw.anak_ke ?? '').trim(),
-                tahun_masuk: String(raw['TAHUN MASUK'] ?? raw.tahun_masuk ?? '').trim(), nama_ayah: String(raw['NAMA AYAH'] ?? raw.nama_ayah ?? '').trim(),
+                tahun_masuk: String(raw['TAHUN MASUK'] ?? raw.tahun_masuk ?? '').trim(),
+                kelas_sekarang: String(raw['KELAS SEKARANG'] ?? raw.kelas_sekarang ?? raw['KELAS'] ?? raw.kelas ?? '').trim(),
+                kelas: String(raw['KELAS SEKARANG'] ?? raw.kelas_sekarang ?? raw['KELAS'] ?? raw.kelas ?? '').trim(),
+                tahun_ajaran: String(raw['TAHUN AJARAN'] ?? raw.tahun_ajaran ?? '').trim(), nama_ayah: String(raw['NAMA AYAH'] ?? raw.nama_ayah ?? '').trim(),
                 nama_ibu: String(raw['NAMA IBU'] ?? raw.nama_ibu ?? '').trim(), pekerjaan_ayah: String(raw['PEKERJAAN AYAH'] ?? raw.pekerjaan_ayah ?? '').trim(),
                 pekerjaan_ibu: String(raw['PEKERJAAN IBU'] ?? raw.pekerjaan_ibu ?? '').trim(), desa: String(raw['DESA'] ?? raw.desa ?? '').trim(),
                 kecamatan: String(raw['KECAMATAN'] ?? raw.kecamatan ?? '').trim(), kabupaten: String(raw['KABUPATEN'] ?? raw.kabupaten ?? '').trim(),
@@ -1487,6 +1503,33 @@ async function initApp() {
             };
             reader.readAsDataURL(file);
         }
+        function getTahunAjaranAktif() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const start = now.getMonth() >= 6 ? year : year - 1;
+            return `${start}/${start + 1}`;
+        }
+        function naikkanKelasSiswa(lembagaUnit, kelasAwal) {
+            const raw = String(kelasAwal || '').trim();
+            if (!raw) return { kelas: raw, berubah: false };
+            const upper = raw.toUpperCase();
+            if (lembagaUnit === 'tk') {
+                if (/^(RA\.?\s*A|TK\s*A|A)$/.test(upper)) return { kelas: upper.startsWith('TK') ? 'TK B' : 'RA.B', berubah: true };
+                if (/^(RA\.?\s*B|TK\s*B|B)$/.test(upper)) return { kelas: 'LULUS', berubah: true };
+            }
+            const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+            const match = raw.match(/^(.*?)(\b(?:VIII|VII|VI|V|IV|III|II|I|IX|X|[1-9]|10)\b)(.*)$/i);
+            if (match) {
+                const token = match[2].toUpperCase();
+                const idx = /^\d+$/.test(token) ? Number(token) - 1 : roman.indexOf(token);
+                if (idx >= 0 && idx < roman.length - 1) {
+                    const next = /^\d+$/.test(token) ? String(idx + 2) : roman[idx + 1];
+                    return { kelas: `${match[1]}${next}${match[3]}`.trim(), berubah: true };
+                }
+                if (idx === roman.length - 1) return { kelas: 'LULUS', berubah: true };
+            }
+            return { kelas: raw, berubah: false };
+        }
         async function handleSaveDataSiswa(event, lembagaUnit) {
             event.preventDefault();
             const cfg = TEMPLATE_DOCS_CONFIG[lembagaUnit];
@@ -1504,6 +1547,9 @@ async function initApp() {
                 agama: document.getElementById(`${lembagaUnit}-sis-agama`).value.trim() || 'Islam',
                 anak_ke: document.getElementById(`${lembagaUnit}-sis-anak-ke`).value.trim(),
                 tahun_masuk: document.getElementById(`${lembagaUnit}-sis-tahun-masuk`).value.trim(),
+                kelas_sekarang: document.getElementById(`${lembagaUnit}-sis-kelas-sekarang`).value.trim(),
+                kelas: document.getElementById(`${lembagaUnit}-sis-kelas-sekarang`).value.trim(),
+                tahun_ajaran: document.getElementById(`${lembagaUnit}-sis-tahun-ajaran`).value.trim(),
                 nama_ayah: document.getElementById(`${lembagaUnit}-sis-nama-ayah`).value.trim(),
                 nama_ibu: document.getElementById(`${lembagaUnit}-sis-nama-ibu`).value.trim(),
                 pekerjaan_ayah: document.getElementById(`${lembagaUnit}-sis-pek-ayah`).value.trim(),
@@ -1517,7 +1563,23 @@ async function initApp() {
                 tempat_tanggal_ttd: document.getElementById(`${lembagaUnit}-sis-tgl-ttd`).value.trim() || cfg.tempat_tanggal_ttd
             };
             const idx = list.findIndex(s => s.id_siswa === id_siswa);
-            if (idx >= 0) list[idx] = record; else list.unshift(record);
+            if (idx >= 0) {
+                const previous = list[idx];
+                const oldYear = String(previous.tahun_ajaran || '').trim();
+                const newYear = String(record.tahun_ajaran || '').trim();
+                const oldClass = String(previous.kelas_sekarang || previous.kelas || '').trim();
+                if (oldYear && newYear && oldYear !== newYear) {
+                    const promoted = naikkanKelasSiswa(lembagaUnit, oldClass);
+                    if (promoted.berubah) {
+                        record.kelas_sekarang = promoted.kelas;
+                        record.kelas = promoted.kelas;
+                        showToast(`Tahun ajaran berubah: kelas siswa otomatis naik dari ${oldClass} ke ${promoted.kelas}.`, 'info');
+                    } else {
+                        showToast(`Tahun ajaran berubah, tetapi kelas "${oldClass}" tidak dikenali untuk kenaikan otomatis. Silakan periksa kelas sekarang.`, 'warning');
+                    }
+                }
+                list[idx] = record;
+            } else list.unshift(record);
             setSiswaList(lembagaUnit, list);
             appState.editingSiswaId[lembagaUnit] = '';
             appState.selectedCetakSiswaId[lembagaUnit] = record.id_siswa;
@@ -2186,8 +2248,13 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                                     <div><label class="block text-xs font-bold text-slate-700 mb-1">6. Agama</label><input type="text" id="${lembagaUnit}-sis-agama" value="${escapeAttr(editData?.agama || 'Islam')}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
                                     <div class="grid grid-cols-2 gap-3">
                                         <div><label class="block text-xs font-bold text-slate-700 mb-1">7. Anak ke</label><input type="number" min="1" id="${lembagaUnit}-sis-anak-ke" value="${escapeAttr(editData?.anak_ke || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
-                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">8. Tahun Masuk</label><input type="text" id="${lembagaUnit}-sis-tahun-masuk" value="${escapeAttr(editData?.tahun_masuk || '2026')}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">8. Tahun Masuk</label><input type="text" id="${lembagaUnit}-sis-tahun-masuk" value="${escapeAttr(editData?.tahun_masuk || new Date().getFullYear())}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
                                     </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Kelas Sekarang *</label><input type="text" id="${lembagaUnit}-sis-kelas-sekarang" required placeholder="${lembagaUnit === 'tk' ? 'Contoh: RA.A / RA.B' : 'Contoh: I MDT / II MDT'}" value="${escapeAttr(editData?.kelas_sekarang || editData?.kelas || '')}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
+                                        <div><label class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran *</label><input type="text" id="${lembagaUnit}-sis-tahun-ajaran" required placeholder="Contoh: 2026/2027" value="${escapeAttr(editData?.tahun_ajaran || getTahunAjaranAktif())}" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></div>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500">Jika tahun ajaran siswa diubah saat mengedit data, kelas akan dinaikkan otomatis sesuai pola kelas yang dikenali (RA.A → RA.B, I MDT → II MDT).</p>
                                 </div>
                             </div>
 
@@ -2249,7 +2316,7 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                                 <table class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
                                     <thead><tr class="border-b border-stone-200 text-[11px] font-extrabold uppercase text-slate-500"><th class="py-3 px-2">No</th><th class="py-3 px-2">Nama Siswa</th><th class="py-3 px-2">NIK / NISN</th><th class="py-3 px-2">TTL &amp; JK</th><th class="py-3 px-2">Orang Tua</th><th class="py-3 px-2 text-right">Aksi</th></tr></thead>
                                     <tbody class="divide-y divide-stone-100">
-                                        ${(() => { const sisKey = lembagaUnit === 'tk' ? 'siswa_tk' : 'siswa_madrasah'; const sisMeta = paginateArray(list, sisKey); return sisMeta.pageItems.map((s, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${sisMeta.startIdx + idx + 1}</td><td class="py-3 px-2 font-bold text-amanna-950">${escapeHtml(s.nama_siswa)}</td><td class="py-3 px-2 font-mono text-xs">NIK: ${escapeHtml(s.nik || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.ttl || '-')} • ${escapeHtml(s.jenis_kelamin || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.nama_ayah || '-')} / ${escapeHtml(s.nama_ibu || '-')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakDariTemplateDocs('${lembagaUnit}', '${escapeJs(s.id_siswa)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); })()}
+                                        ${(() => { const sisKey = lembagaUnit === 'tk' ? 'siswa_tk' : 'siswa_madrasah'; const sisMeta = paginateArray(list, sisKey); return sisMeta.pageItems.map((s, idx) => `<tr class="hover:bg-[#faf7f2]"><td class="py-3 px-2 font-mono text-xs text-slate-500">${sisMeta.startIdx + idx + 1}</td><td class="py-3 px-2 font-bold text-amanna-950">${escapeHtml(s.nama_siswa)}<div class="text-[10px] text-slate-500 font-semibold">${escapeHtml(s.kelas_sekarang || s.kelas || '-')} • ${escapeHtml(s.tahun_ajaran || '-')}</div></td><td class="py-3 px-2 font-mono text-xs">NIK: ${escapeHtml(s.nik || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.ttl || '-')} • ${escapeHtml(s.jenis_kelamin || '-')}</td><td class="py-3 px-2 text-xs">${escapeHtml(s.nama_ayah || '-')} / ${escapeHtml(s.nama_ibu || '-')}</td><td class="py-3 px-2 text-right whitespace-nowrap space-x-1"><button type="button" onclick="cetakDariTemplateDocs('${lembagaUnit}', '${escapeJs(s.id_siswa)}', 'doc')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 font-bold text-xs inline-flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Docs</button><button type="button" onclick="editDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-amber-50 text-amber-800 inline-flex"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button type="button" onclick="deleteDataSiswa('${lembagaUnit}', '${escapeJs(s.id_siswa)}')" class="p-1.5 rounded-lg bg-red-50 text-red-700 inline-flex"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join(''); })()}
                                     </tbody>
                                 </table>
                             </div>
@@ -3181,6 +3248,61 @@ ${selectedKog ? `<button type="button" onclick="cetakRaportKognitifDocs('${escap
                     </div>
                 </div>
             `;
+        }
+
+
+        // ===== RAPORT MADRASAH =====
+        function parseMapelList(v) { try { const x = Array.isArray(v) ? v : JSON.parse(String(v || '[]')); return Array.isArray(x) ? x.map(String).filter(Boolean) : []; } catch (_) { return String(v||'').split('|').map(x=>x.trim()).filter(Boolean); } }
+        function normalizeRaportMadrasahRow(r) {
+            let nilai={}; try { nilai=typeof r.NILAI_JSON==='string'?JSON.parse(r.NILAI_JSON||'{}'):(r.NILAI_JSON||{}); } catch(_){}
+            return { id_raport_madrasah:String(r.id_raport_madrasah||`RMD-${Date.now()}-${Math.random().toString(36).slice(2,6)}`), Nama:String(r.Nama||''), NISN:String(r.NISN||''), Kelas:String(r.Kelas||''), Semester:String(r.Semester||''), 'Tahun Ajaran':String(r['Tahun Ajaran']||''), nilai, JUMLAH:String(r.JUMLAH||'0'), 'Rata-Rata':String(r['Rata-Rata']||'0'), Peringkat:String(r.Peringkat||''), Predikat:String(r.Predikat||''), Kehadiran:String(r.Kehadiran||'0'), Hafalan:String(r.Hafalan||'0'), Akhlaq:String(r.Akhlaq||'0'), Sakit:String(r.Sakit||'0'), Izin:String(r.Izin||'0'), Alpa:String(r.Alpa||'0'), Saran:String(r.Saran||''), 'Wali Kelas':String(r['Wali Kelas']||''), 'Kepala Madrasah':String(r['Kepala Madrasah']||'UST. MUZAYYIN'), Tempat:String(r.Tempat||'Cirebon'), Tanggal:String(r.Tanggal||'') };
+        }
+        function getMadrasahClassConfig(kelas) { return (appState.pengaturan_raport_madrasah||[]).find(x=>x.kelas===kelas) || {kelas, wali_kelas:'', kepala_madrasah:'UST. MUZAYYIN', mapel_list:['Al-Qur’an','Akidah Akhlak','Fikih','Sejarah Kebudayaan Islam','Bahasa Arab']}; }
+        function saveMadrasahClassConfig() {
+            const kelas=document.getElementById('mdr-cfg-kelas').value.trim(), wali=document.getElementById('mdr-cfg-wali').value.trim(), kepala=document.getElementById('mdr-cfg-kepala').value.trim();
+            const mapel=[...document.querySelectorAll('.mdr-mapel-input')].map(x=>x.value.trim()).filter(Boolean);
+            if(!kelas||!mapel.length){showToast('Kelas dan minimal satu mata pelajaran wajib diisi.','error');return;}
+            const row={kelas,wali_kelas:wali,kepala_madrasah:kepala,mapel_list:mapel};
+            const i=appState.pengaturan_raport_madrasah.findIndex(x=>x.kelas===kelas); if(i>=0)appState.pengaturan_raport_madrasah[i]=row;else appState.pengaturan_raport_madrasah.push(row);
+            persistLocal(); postToAppsScript({action:'upsert',sheet:'PENGATURAN RAPORT MADRASAH',keyColumn:'kelas',key:kelas,data:{...row,mapel_list:JSON.stringify(mapel)}});
+            renderUnitSubMenu('madrasah'); showToast(`Pengaturan raport kelas ${kelas} disimpan.`,'success');
+        }
+        function addMadrasahMapel() { const box=document.getElementById('mdr-mapel-list'); if(box){const d=document.createElement('div');d.className='flex gap-2';d.innerHTML='<input class="mdr-mapel-input w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="Nama mata pelajaran"><button type="button" class="px-3 rounded-xl bg-red-50 text-red-700" onclick="this.parentElement.remove()">Hapus</button>';box.appendChild(d);} }
+        function changeMadrasahConfigClass(v) { const c=getMadrasahClassConfig(v); document.getElementById('mdr-cfg-wali').value=c.wali_kelas||''; document.getElementById('mdr-cfg-kepala').value=c.kepala_madrasah||''; document.getElementById('mdr-mapel-list').innerHTML=(c.mapel_list||[]).map(m=>`<div class="flex gap-2"><input class="mdr-mapel-input w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" value="${escapeAttr(m)}"><button type="button" class="px-3 rounded-xl bg-red-50 text-red-700" onclick="this.parentElement.remove()">Hapus</button></div>`).join(''); }
+        function renderRaportMadrasahModule(action) {
+            const kelasList=[...new Set([...(appState.pengaturan_raport_madrasah||[]).map(x=>x.kelas),...(appState.siswa_madrasah||[]).map(x=>x.kelas).filter(Boolean)])];
+            const cls=kelasList[0]||'Kelas 1', cfg=getMadrasahClassConfig(cls);
+            if(action==='pengaturan_raport') return `<section class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-7 space-y-4"><h3 class="text-xl font-extrabold text-amanna-950">Pengaturan Raport Madrasah</h3><p class="text-sm text-slate-600">Atur wali kelas, kepala madrasah, dan daftar mata pelajaran untuk setiap kelas.</p><label class="block text-xs font-bold">Kelas<input id="mdr-cfg-kelas" list="mdr-class-options" value="${escapeAttr(cls)}" onchange="changeMadrasahConfigClass(this.value)" class="mt-1 w-full p-3 rounded-xl border"></label><datalist id="mdr-class-options">${kelasList.map(k=>`<option value="${escapeAttr(k)}">`).join('')}</datalist><label class="block text-xs font-bold">Wali Kelas<input id="mdr-cfg-wali" value="${escapeAttr(cfg.wali_kelas)}" class="mt-1 w-full p-3 rounded-xl border"></label><label class="block text-xs font-bold">Kepala Madrasah<input id="mdr-cfg-kepala" value="${escapeAttr(cfg.kepala_madrasah)}" class="mt-1 w-full p-3 rounded-xl border"></label><div><div class="flex justify-between items-center mb-2"><b class="text-sm">Mata Pelajaran</b><button type="button" onclick="addMadrasahMapel()" class="px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold">+ Tambah Mapel</button></div><div id="mdr-mapel-list" class="space-y-2">${(cfg.mapel_list||[]).map(m=>`<div class="flex gap-2"><input class="mdr-mapel-input w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" value="${escapeAttr(m)}"><button type="button" class="px-3 rounded-xl bg-red-50 text-red-700" onclick="this.parentElement.remove()">Hapus</button></div>`).join('')}</div></div><button type="button" onclick="saveMadrasahClassConfig()" class="px-5 py-3 rounded-xl bg-amanna-800 text-white font-bold">Simpan Pengaturan Kelas</button></section>`;
+            if(action==='cetak_raport') return `<section class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-7 space-y-4"><h3 class="text-xl font-extrabold text-amanna-950">Cetak Raport Madrasah</h3><p class="text-xs text-slate-500">Template: <a class="underline text-emerald-800" target="_blank" href="${TEMPLATE_DOCS_CONFIG.madrasah.raport_template_url}">Buka Google Docs</a></p><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold">Kelas<select id="mdr-print-kelas" class="mt-1 w-full p-3 border rounded-xl">${kelasList.map(k=>`<option>${escapeHtml(k)}</option>`).join('')}</select></label><label class="text-xs font-bold">Semester<select id="mdr-print-semester" class="mt-1 w-full p-3 border rounded-xl"><option>Ganjil</option><option>Genap</option></select></label></div><label class="block text-xs font-bold">Pilih siswa<select id="mdr-print-id" class="mt-1 w-full p-3 border rounded-xl">${(appState.raport_madrasah||[]).map(r=>`<option value="${escapeAttr(r.id_raport_madrasah)}">${escapeHtml(r.Nama)} — ${escapeHtml(r.Kelas)} / ${escapeHtml(r.Semester)}</option>`).join('')}</select></label><div class="flex flex-wrap gap-2"><button onclick="printMadrasahReport(false)" class="px-4 py-3 rounded-xl bg-amanna-800 text-white font-bold">Cetak Raport Terpilih</button><button onclick="printMadrasahReport(true)" class="px-4 py-3 rounded-xl bg-gold-500 text-amanna-950 font-bold">Cetak Semua Kelas</button></div></section>`;
+            const students=appState.siswa_madrasah||[];
+            return `<section class="bg-white rounded-2xl border border-stone-200 p-5 sm:p-7 space-y-4"><h3 class="text-xl font-extrabold text-amanna-950">Input Raport Madrasah</h3><form onsubmit="saveMadrasahReport(event)" class="space-y-4"><input type="hidden" id="mdr-edit-id"><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold">Siswa<select required id="mdr-siswa" onchange="loadMadrasahStudent(this.value)" class="mt-1 w-full p-3 border rounded-xl"><option value="">Pilih siswa</option>${students.map(s=>`<option value="${escapeAttr(s.id_siswa)}">${escapeHtml(s.nama_siswa)} (${escapeHtml(s.nisn||'')})</option>`).join('')}</select></label><label class="text-xs font-bold">Kelas<input required id="mdr-kelas" list="mdr-class-options" value="${escapeAttr(cls)}" onchange="renderMadrasahScoreInputs()" class="mt-1 w-full p-3 border rounded-xl"></label><label class="text-xs font-bold">Semester<select id="mdr-semester" class="mt-1 w-full p-3 border rounded-xl"><option>Ganjil</option><option>Genap</option></select></label><label class="text-xs font-bold">Tahun Ajaran<input id="mdr-tahun" required placeholder="2026/2027" class="mt-1 w-full p-3 border rounded-xl"></label></div><div id="mdr-score-inputs" class="grid sm:grid-cols-2 gap-3">${cfg.mapel_list.map(m=>`<label class="text-xs font-bold">${escapeHtml(m)}<input type="number" min="0" max="100" step="0.01" data-mapel="${escapeAttr(m)}" class="mdr-score w-full mt-1 p-3 border rounded-xl" placeholder="Nilai 0-100"></label>`).join('')}</div><div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-bold">Kehadiran<input id="mdr-kehadiran" type="number" min="0" max="100" step="0.01" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Hafalan<input id="mdr-hafalan" type="number" min="0" max="100" step="0.01" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Akhlaq<input id="mdr-akhlaq" type="number" min="0" max="100" step="0.01" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Sakit<input id="mdr-sakit" type="number" min="0" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Izin<input id="mdr-izin" type="number" min="0" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Alpa<input id="mdr-alpa" type="number" min="0" value="0" class="w-full mt-1 p-3 border rounded-xl"></label><label class="text-xs font-bold">Catatan Wali Kelas<textarea id="mdr-saran" class="w-full mt-1 p-3 border rounded-xl"></textarea></label></div><button class="px-5 py-3 rounded-xl bg-amanna-800 text-white font-bold">Simpan Raport</button></form><div class="border-t pt-4"><b>Data Raport Madrasah (${appState.raport_madrasah.length})</b><div class="overflow-x-auto mt-2"><table class="w-full text-xs"><thead><tr><th class="text-left p-2">Nama</th><th class="p-2">Kelas</th><th class="p-2">Semester</th><th class="p-2">Rata-rata</th></tr></thead><tbody>${appState.raport_madrasah.map(r=>`<tr class="border-t"><td class="p-2">${escapeHtml(r.Nama)}</td><td class="p-2">${escapeHtml(r.Kelas)}</td><td class="p-2">${escapeHtml(r.Semester)}</td><td class="p-2">${escapeHtml(r['Rata-Rata']||'')}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+        }
+        function loadMadrasahStudent(id) { const s=appState.siswa_madrasah.find(x=>x.id_siswa===id); if(s){document.getElementById('mdr-kelas').value=s.kelas||'Kelas 1';} renderMadrasahScoreInputs(); }
+        function renderMadrasahScoreInputs() { const k=document.getElementById('mdr-kelas')?.value||'Kelas 1', c=getMadrasahClassConfig(k), box=document.getElementById('mdr-score-inputs'); if(box)box.innerHTML=(c.mapel_list||[]).map(m=>`<label class="text-xs font-bold">${escapeHtml(m)}<input type="number" min="0" max="100" step="0.01" data-mapel="${escapeAttr(m)}" class="mdr-score w-full mt-1 p-3 border rounded-xl" placeholder="Nilai 0-100"></label>`).join(''); }
+        async function saveMadrasahReport(e) {
+            e.preventDefault(); const id=document.getElementById('mdr-siswa').value, s=appState.siswa_madrasah.find(x=>x.id_siswa===id); if(!s){showToast('Pilih data siswa madrasah.','error');return;}
+            const kelas=document.getElementById('mdr-kelas').value, nilai={}; document.querySelectorAll('.mdr-score').forEach(x=>{if(x.value!=='')nilai[x.dataset.mapel]=Number(x.value);});
+            const vals=Object.values(nilai); if(!vals.length){showToast('Isi minimal satu nilai mata pelajaran.','error');return;}
+            const jumlah=vals.reduce((a,b)=>a+b,0), rata=Number((jumlah/vals.length).toFixed(2)), idr=document.getElementById('mdr-edit-id').value||`RMD-${Date.now()}`;
+            const cfg=getMadrasahClassConfig(kelas), row=normalizeRaportMadrasahRow({id_raport_madrasah:idr,Nama:s.nama_siswa,NISN:s.nisn,Kelas:kelas,Semester:document.getElementById('mdr-semester').value,'Tahun Ajaran':document.getElementById('mdr-tahun').value,NILAI_JSON:JSON.stringify(nilai),JUMLAH:jumlah,'Rata-Rata':rata,Predikat:rata>=90?'A':rata>=80?'B':rata>=70?'C':'D',Kehadiran:document.getElementById('mdr-kehadiran').value,Hafalan:document.getElementById('mdr-hafalan').value,Akhlaq:document.getElementById('mdr-akhlaq').value,Sakit:document.getElementById('mdr-sakit').value,Izin:document.getElementById('mdr-izin').value,Alpa:document.getElementById('mdr-alpa').value,Saran:document.getElementById('mdr-saran').value,'Wali Kelas':cfg.wali_kelas,'Kepala Madrasah':cfg.kepala_madrasah});
+            row.JUMLAH=jumlah;row['Rata-Rata']=rata;row.Predikat=rata>=90?'A':rata>=80?'B':rata>=70?'C':'D';
+            const ix=appState.raport_madrasah.findIndex(x=>x.id_raport_madrasah===idr);if(ix>=0)appState.raport_madrasah[ix]=row;else appState.raport_madrasah.unshift(row);
+            persistLocal(); await postToAppsScript({action:'upsert',sheet:'RAPORT MADRASAH',keyColumn:'id_raport_madrasah',key:idr,data:{...row,NILAI_JSON:JSON.stringify(nilai)}});
+            renderUnitSubMenu('madrasah');showToast('Raport Madrasah berhasil disimpan.','success');
+        }
+        function buildMadrasahReportPlaceholders(r) {
+            const entries=Object.entries(r.nilai||{}).slice(0,6);
+            const p={'{{NAMA}}':r.Nama||'-','{{NISN}}':r.NISN||'-','{{KELAS}}':r.Kelas||'-','{{SEMESTER}}':r.Semester||'-','{{TAHUN AJARAN}}':r['Tahun Ajaran']||'-','{{JUMLAH}}':r.JUMLAH||0,'{{PERINGKAT}}':r.Peringkat||'-','{{KEHADIRAN}}':r.Kehadiran||0,'{{HAFALAN}}':r.Hafalan||0,'{{AKHLAQ}}':r.Akhlaq||0,'{{CATATAN MUSTAHIQ}}':r.Saran||'-','{{WALI KELAS}}':r['Wali Kelas']||'-'};
+            for(let i=0;i<6;i++) { const no=i+1, entry=entries[i], mapel=entry?entry[0]:'', nilai=entry?entry[1]:''; p[`{{KITAB ${no}}}`]=mapel; p[no===1?'{{NILAI_JSON}}':`{{NILAI ${no}}}`]=nilai; p[`{{RATA KITAB ${no}}}`]=nilai; }
+            return p;
+        }
+        async function printMadrasahReport(batch) {
+            const url=(document.getElementById('gs-webapp-url')?.value||appState.gsUrl||'').trim();if(!url){showToast('URL Apps Script belum diisi.','error');return;}
+            let rows=appState.raport_madrasah||[]; const kelas=document.getElementById('mdr-print-kelas')?.value, sem=document.getElementById('mdr-print-semester')?.value;
+            rows=rows.filter(r=>r.Kelas===kelas&&r.Semester===sem); if(!batch){const id=document.getElementById('mdr-print-id')?.value;rows=rows.filter(r=>r.id_raport_madrasah===id);}
+            if(!rows.length){showToast('Data raport untuk pilihan tersebut tidak ditemukan.','error');return;}
+            showPrintLoading('Mencetak Raport Madrasah',`Memproses ${rows.length} raport.`,'Menghubungkan ke Apps Script...');
+            try { const payload={action:batch?'generate_doc_kelas_raport_madrasah':'generate_doc_raport_madrasah',templateId:TEMPLATE_DOCS_CONFIG.madrasah.raport_template_id,keepDocCopy:true,reports:rows.map(r=>({data:{...r,NILAI_JSON:JSON.stringify(r.nilai)},placeholders:buildMadrasahReportPlaceholders(r)})),data:{...rows[0],NILAI_JSON:JSON.stringify(rows[0].nilai)},placeholders:buildMadrasahReportPlaceholders(rows[0])}; const j=await postPrintJson(url,payload);const target=j.pdfUrl||j.docUrl;if(target)window.open(target,'_blank','noopener,noreferrer');hidePrintLoading();showToast('Raport Madrasah berhasil dibuat.','success'); } catch(err){hidePrintLoading();showToast(`Gagal mencetak raport: ${err.message}`,'error');}
         }
 
         function resetToDefaultData() {
